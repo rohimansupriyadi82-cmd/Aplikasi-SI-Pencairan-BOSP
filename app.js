@@ -350,6 +350,23 @@ function gSt(k,d){
 const allGrids=d=>[gPaw(d),gPin(d,'Non Tunai'),gPin(d,'Tunai'),gSt('non',d),gSt('tun',d),gSt('paj',d)];
 
 /* ---------- EKSPOR EXCEL (ExcelJS) ---------- */
+/* Tampilan ekspor: judul kolom biru muda + bingkai luar tabel agak tebal. Isi & rumus tidak diubah. */
+function gayaTabel(ws,G){
+ const garis=(r,c)=>{const b=ws.getCell(r,c).border;return !!(b&&(b.left||b.right||b.top||b.bottom))};
+ const kol=[];for(let c=G.c1;c<G.c1+G.w.length;c++)kol.push(c);
+ for(let r=1;r<=G.maxR;r++){
+  if(!kol.some(c=>garis(r,c)&&/^no( urut)?\.?$/i.test(String(ws.getCell(r,c).value||'').trim())))continue;
+  const h=kol.find(c=>garis(r,c)&&/^no/i.test(String(ws.getCell(r,c).value||'').trim()));
+  let kepala=r;const m=G.merges.find(x=>x[0]==r&&x[1]==h);if(m)kepala=m[2];
+  let akhir=r;while(akhir<G.maxR&&kol.some(c=>garis(akhir+1,c)))akhir++;
+  const isi=kol.filter(c=>garis(r,c)),kiri=isi[0],kanan=isi[isi.length-1],tebal={style:'medium',color:{argb:'FF000000'}};
+  for(let y=r;y<=akhir;y++)for(let c=kiri;c<=kanan;c++){
+   const sel=ws.getCell(y,c),st=Object.assign({},sel.style),b=Object.assign({},st.border);
+   if(y<=kepala)st.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCE9F7'}};
+   if(y==r)b.top=tebal;if(y==akhir)b.bottom=tebal;if(c==kiri)b.left=tebal;if(c==kanan)b.right=tebal;
+   st.border=b;sel.style=st}
+  r=akhir}
+}
 async function exportXLSX(){const _k=kodeInfo();if((_k||noSurat().includes('....'))&&!confirm((_k?_k.msg:'Kode sekolah belum terisi, nomor surat masih “....”.')+'\n\nTetap lanjutkan ekspor?'))return;
  if(!S.doc){toast('Buat penawaran dulu');return}
  if(typeof ExcelJS=='undefined'){toast('Pustaka Excel belum termuat');return}
@@ -361,10 +378,10 @@ async function exportXLSX(){const _k=kodeInfo();if((_k||noSurat().includes('....
    G.w.forEach((w,i)=>{ws.getColumn(G.c1+i).width=w});for(let i=0;i<(G.ex||0);i++){const cc=ws.getColumn(G.c1+G.w.length+i);cc.width=14;cc.hidden=true}
    const merged={};G.merges.forEach(([r1,a,r2,b])=>{for(let r=r1;r<=r2;r++)for(let c=a;c<=b;c++)merged[r+','+c]=[r1,a]});
    const bdr=s=>{const t={style:'thin',color:{argb:'FF000000'}};if(s.bd===1)return{left:t,right:t,top:t,bottom:t};if(!s.bd)return null;const o={};for(const k of s.bd)o[{l:'left',r:'right',t:'top',b:'bottom'}[k]]=t;return o};
-   const sty=(cell,s,v)=>{cell.font={name:'Tahoma',size:s.sz||9.5,bold:!!s.b,italic:!!s.i,underline:!!s.u};
+   const sty=(cell,s,v)=>{cell.font={name:'Arial',size:s.sz||9.5,bold:!!s.b,italic:!!s.i,underline:!!s.u};
     const al=s.al||(typeof v=='number'?'right':'left');
     cell.alignment={horizontal:{l:'left',c:'center',r:'right'}[al]||al,vertical:s.va=='t'?'top':s.va=='b'?'bottom':'middle',wrapText:!!s.wrap,indent:s.ind||0,shrinkToFit:!!s.shrink};
-    const b=bdr(s);if(b)cell.border=b;if(s.fill)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+s.fill}};
+    const b=bdr(s);if(b)cell.border=b;if(s.fill)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(s.fill=='D9D9D9'?'DCE9F7':s.fill)}};
     if(s.nf)cell.numFmt=NF[s.nf]};
    for(let r=1;r<=G.maxR;r++){
     ws.getRow(r).height=G.h[r]||15;
@@ -379,6 +396,7 @@ async function exportXLSX(){const _k=kodeInfo();if((_k||noSurat().includes('....
     let acc=0,grp=0;for(let r=1;r<ka;r++){if(acc+H(r)>cap)acc=ttl;acc+=H(r)}for(let r=ka;r<=kb;r++)grp+=H(r);
     if(ka>1&&acc+grp>cap)ws.getRow(ka-1).addPageBreak()}
    G.merges.forEach(([r1,a,r2,b])=>ws.mergeCells(r1,a,r2,b));
+   gayaTabel(ws,G);
    (G.kopImgs||[]).forEach(K=>{let x=K.xpx,ci=0;while(ci<G.w.length-1&&x>Math.round(G.w[ci]*7+5)){x-=Math.round(G.w[ci]*7+5);ci++}
     const id=wb.addImage({base64:K.src.split(',')[1],extension:/png/.test(K.src.slice(0,20))?'png':'jpeg'});
     ws.addImage(id,{tl:{col:G.c1-1+ci+x/Math.round(G.w[ci]*7+5),row:0.02+(K.ypx||0)/K.rowpx},ext:{width:K.wpx,height:K.hpx}})});
