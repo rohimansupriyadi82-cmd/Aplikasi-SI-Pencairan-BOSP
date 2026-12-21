@@ -1,0 +1,128 @@
+
+/* =====================  TEMA WARNA-WARNI (hanya tampilan, tidak mengubah fungsi)  ===================== */
+:root{--c1:#6366f1;--c2:#06b6d4;--c3:#ec4899;--c4:#10b981;--c5:#f97316;--c6:#a855f7;--rg:linear-gradient(120deg,#f6a609,#f97316,#ec4899,#8b5cf6,#06b6d4)}
+html{scroll-behavior:smooth}
+::selection{background:#c7d2fe;color:#1e1b4b}
+body{background:
+ radial-gradient(900px 420px at 92% -6%,#ffe9b8aa,transparent 70%),
+ radial-gradient(700px 500px at -6% 18%,#d9e7ffcc,transparent 70%),
+ radial-gradient(800px 520px at 50% 112%,#ffd9ecaa,transparent 70%),
+ radial-gradient(600px 400px at 100% 70%,#d5f7ecaa,transparent 70%),#f3f6fb;background-attachment:fixed}
+*{scrollbar-width:thin;scrollbar-color:#a5b4fc #0000}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a5b4fc,#f9a8d4);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- SIDEBAR ---------- */
+aside{background:radial-gradient(420px 260px at 0% 0%,#4f46e555,transparent 70%),radial-gradient(380px 300px at 100% 100%,#06b6d444,transparent 70%),linear-gradient(185deg,#0b1f3a,#10304f 55%,#0d4a55);box-shadow:8px 0 30px -18px #0b1f3a}
+.logo{background:linear-gradient(135deg,#ffd166,#f97316 60%,#ec4899);box-shadow:0 8px 22px -6px #f97316aa;transition:.4s}
+.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.brand b{background:linear-gradient(90deg,#fff,#ffe29a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gl{background:linear-gradient(90deg,#8ec5ff,#f5a3d6);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.nv{--c:#6366f1;position:relative;overflow:hidden;border:1px solid transparent;transition:transform .2s,background .2s,box-shadow .2s,border-color .2s}
+.nv[onclick*="'beranda'"]{--c:#6366f1}.nv[onclick*="'profil'"]{--c:#06b6d4}.nv[onclick*="'kop'"]{--c:#ec4899}.nv[onclick*="'rkas'"]{--c:#10b981}.nv[onclick*="'penerima'"]{--c:#f97316}
+.nv[onclick*="'impor'"]{--c:#3b82f6}.nv[onclick*="'penawaran'"]{--c:#a855f7}.nv[onclick*="'pinbuk'"]{--c:#14b8a6}.nv[onclick*="'standing'"]{--c:#f43f5e}
+.nv .ic{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));color:#fff;box-shadow:0 6px 14px -6px var(--c);transition:transform .25s}
+.nv:hover{background:#ffffff1c;transform:translateX(4px);border-color:#ffffff1f}
+.nv:hover .ic{transform:rotate(-8deg) scale(1.12)}
+.nv.on{background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 55%,#ffffff));color:#fff;font-weight:600;box-shadow:0 12px 24px -12px var(--c);transform:translateX(3px)}
+.nv.on .ic{background:#ffffff38;box-shadow:inset 0 0 0 1px #ffffff55;color:#fff}
+.nv i{border-color:#ffffff55}.nv i.ok{background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 0 0 3px #10b98133}
+.sc{background:linear-gradient(135deg,#ffffff1c,#ffffff0a);backdrop-filter:blur(6px)}
+.sc em{background:linear-gradient(90deg,#ffd166,#f97316);color:#3a1d00}
+
+/* ---------- JUDUL, KARTU ---------- */
+.top h2{background:linear-gradient(90deg,#1e1b4b,#4338ca 45%,#0e7490);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top h2:after{width:64px;background:var(--rg);background-size:200% 100%;animation:slide 4s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+.card{--c:#6366f1;position:relative;border:1px solid #e6eaf3;box-shadow:0 1px 2px #1e1b4b0d,0 14px 30px -18px #1e1b4b55;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:nth-child(6n+1){--c:#6366f1}.card:nth-child(6n+2){--c:#06b6d4}.card:nth-child(6n+3){--c:#ec4899}.card:nth-child(6n+4){--c:#10b981}.card:nth-child(6n+5){--c:#f97316}.card:nth-child(6n+6){--c:#a855f7}
+.card:not(.tw)::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff))}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px #1e1b4b10,0 22px 36px -18px color-mix(in srgb,var(--c) 70%,#1e1b4b)}
+.card.tw:hover,.card:has(table):hover{transform:none}
+.card h3{background:linear-gradient(90deg,#1e1b4b,color-mix(in srgb,var(--c) 70%,#1e1b4b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ctx{border:1px solid #e6eaf3;background:linear-gradient(90deg,#ffffff,#f4f1ff 60%,#eefbff);box-shadow:0 12px 26px -18px #4338ca66}
+.ctx label b{color:#4338ca}
+.stat .ic{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));color:#fff;box-shadow:0 10px 18px -8px var(--c);transition:transform .3s}
+.stat:hover .ic{transform:rotate(-8deg) scale(1.1)}
+.stat b{background:linear-gradient(90deg,#1e1b4b,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{background:radial-gradient(420px 260px at 90% 0%,#ec489966,transparent 70%),radial-gradient(420px 300px at 10% 110%,#06b6d466,transparent 70%),linear-gradient(120deg,#1e1b4b,#312e81 38%,#0e7490 100%);box-shadow:0 28px 50px -26px #312e81}
+.hero:after{content:"";position:absolute;left:38%;bottom:-90px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#06b6d455,transparent 70%);animation:fl 7s ease-in-out infinite}
+.hero:before{animation:fl 9s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translate(-18px,16px) scale(1.12)}}
+.hero .big{background:linear-gradient(90deg,#ffe29a,#ffb199);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{background:linear-gradient(135deg,#ffffff30,#ffffff10);transition:.2s}.chip:hover{transform:translateY(-2px)}
+.flow div{background:linear-gradient(180deg,#fff,#f5f7ff);transition:transform .2s,filter .2s}
+.flow div:hover{filter:brightness(.98) saturate(1.2);transform:translateY(-2px)}
+.flow div.done{background:linear-gradient(90deg,#f59e0b,#fbbf24 60%,#fde68a)}
+.bar{background:#e3e8f5;box-shadow:inset 0 1px 2px #1e1b4b1f}
+.bar i{background:linear-gradient(90deg,#10b981,#06b6d4,#6366f1);background-size:200% 100%;animation:slide 3s linear infinite}
+.twc div{background:linear-gradient(180deg,#fff,#f6f8ff);transition:.2s}.twc div:hover{transform:translateY(-3px);border-color:#a5b4fc;box-shadow:0 14px 24px -16px #4f46e5}
+
+/* ---------- TOMBOL ---------- */
+button{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 8px 18px -10px #0f766e;letter-spacing:.01em;transition:transform .18s,box-shadow .18s,filter .18s}
+button:hover{transform:translateY(-2px);filter:saturate(1.15);box-shadow:0 14px 22px -12px #0f766e}
+button:active{transform:translateY(0) scale(.97)}
+button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:grayscale(.4)}
+button:not(.del):not(.sec):not(:disabled)::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff59,transparent);transform:skewX(-20deg);transition:left .55s}
+button:not(.del):not(.sec):hover::after{left:130%}
+button.amb{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;box-shadow:0 8px 18px -10px #f97316}
+button.amb:hover{box-shadow:0 14px 22px -12px #f97316}
+button.sec{background:linear-gradient(180deg,#fff,#f3f4ff);color:#3730a3;border:1px solid #c7d2fe;box-shadow:0 4px 10px -8px #4338ca}
+button.sec:hover{border-color:#818cf8;background:linear-gradient(180deg,#fff,#e8ebff);box-shadow:0 12px 20px -12px #4f46e5}
+button.del{background:#fff;color:#e11d48;border:1px solid #fecdd3;box-shadow:none}
+button.del:hover{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border-color:transparent;box-shadow:0 12px 20px -10px #e11d48}
+.tabs button{background:linear-gradient(180deg,#fff,#f3f4ff);color:#3730a3;border:1px solid #c7d2fe;box-shadow:none}
+.tabs button:hover{border-color:#818cf8}
+.tabs button.on{background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 10px 20px -10px #4f46e5}
+.rip{position:absolute;border-radius:50%;background:#ffffff66;transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+.nv .rip,.dz .rip,button.sec .rip{background:#6366f133}.nv.on .rip{background:#ffffff55}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+
+/* ---------- KOLOM ISIAN ---------- */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{background:linear-gradient(180deg,#fff,#f9faff);border:1.5px solid #dfe5f4;border-radius:11px;padding:8px 11px;transition:border-color .2s,box-shadow .2s,background .2s,transform .2s}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):hover,select:hover,textarea:hover{border-color:#a5b4fc}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#6366f1!important;background:#fff;box-shadow:0 0 0 4px #6366f12e,0 10px 18px -12px #6366f1}
+input.bad:focus,select.bad:focus{border-color:#e11d48!important;box-shadow:0 0 0 4px #e11d4830}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236366f1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center,linear-gradient(180deg,#fff,#f9faff)}
+input[type=checkbox],input[type=radio]{accent-color:#6366f1;width:17px;height:17px;cursor:pointer}
+input::placeholder{color:#a3adc6}
+.frm label{font-weight:600;letter-spacing:.01em;transition:color .2s}
+.frm label:focus-within{color:#4f46e5}
+.frm label:nth-child(4n+1){--lc:#6366f1}.frm label:nth-child(4n+2){--lc:#06b6d4}.frm label:nth-child(4n+3){--lc:#ec4899}.frm label:nth-child(4n+4){--lc:#10b981}
+.frm label>input:not([type=checkbox]):not([type=radio]):not([type=file]),.frm label>select{border-left:4px solid var(--lc,#6366f1)}
+.ctx select,.ctx input:not([type=checkbox]):not([type=radio]){border-left:4px solid #818cf8}
+td input,td select{border-left-width:1.5px!important;padding:5px 5px!important;border-radius:8px;font-size:13px}
+td input[type=number]{min-width:84px}
+.bad{outline:2px solid var(--bad);background:#fff0f3!important}
+
+/* ---------- TABEL (hanya tabel kerja, bukan dokumen cetak) ---------- */
+.tw th,.card table:not(.gt) th{background:linear-gradient(180deg,#eef0ff,#dfe6ff);color:#312e81;border-color:#cfd7f5}
+.tw td,.card table:not(.gt) td{border-color:#e8ecf7}
+.tw tbody tr:nth-child(even) td{background:#f8f9ff}
+.tw tbody tr{transition:background .15s}
+.tw tbody tr:hover td{background:#fff6dd!important}
+tr.h td{background:linear-gradient(90deg,#e0e7ff,#e0f2fe)!important;color:#312e81}
+
+/* ---------- PESAN, UNGGAH, TOAST ---------- */
+.msg{border:0;border-left:5px solid #f59e0b;background:linear-gradient(90deg,#fff4d6,#fffbf0);box-shadow:0 10px 20px -16px #f59e0b;animation:pop .4s}
+.msg.e{border-left-color:#e11d48;background:linear-gradient(90deg,#ffe4ea,#fff5f7);box-shadow:0 10px 20px -16px #e11d48}
+.msg.k{border-left-color:#10b981;background:linear-gradient(90deg,#d8f5e8,#f1fcf6);box-shadow:0 10px 20px -16px #10b981}
+@keyframes pop{from{opacity:0;transform:translateX(-10px)}}
+.dz{position:relative;overflow:hidden;border:2px dashed #a5b4fc;background:radial-gradient(500px 200px at 50% 0%,#e0e7ff88,transparent 70%),linear-gradient(180deg,#fff,#f6f4ff)}
+.dz:hover{border-color:#6366f1;background:radial-gradient(500px 200px at 50% 0%,#c7d2fe99,transparent 70%),linear-gradient(180deg,#fff,#eef0ff);transform:translateY(-3px);box-shadow:0 22px 36px -22px #4f46e5}
+.dz svg{stroke:#6366f1;animation:bob 2.4s ease-in-out infinite}.dz:hover svg{stroke:#ec4899}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#toast{background:linear-gradient(135deg,#4f46e5,#0e7490);transform:translate(-50%,24px);box-shadow:0 18px 30px -12px #4f46e5aa}#toast.on{transform:translate(-50%,0)}
+.zb button{box-shadow:none}
+.pv{border-color:#dfe5f4;box-shadow:inset 0 2px 10px -6px #1e1b4b55;background:#eef1f8}
+.pz{background:#fff;box-shadow:0 18px 40px -22px #1e1b4b}
+
+/* ---------- ANIMASI MASUK ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+main>.top,main>.ctx,main>.hero,main>.flow,main>.msg,main>.tabs,main>.card,main>.grid>.card,main>.dz{animation:rise .5s cubic-bezier(.2,.7,.3,1) backwards}
+main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(4){animation-delay:.15s}main>*:nth-child(5){animation-delay:.2s}main>*:nth-child(n+6){animation-delay:.25s}
+.grid>.card:nth-child(2){animation-delay:.06s}.grid>.card:nth-child(3){animation-delay:.12s}.grid>.card:nth-child(4){animation-delay:.18s}.grid>.card:nth-child(n+5){animation-delay:.24s}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(max-width:900px){aside{border-radius:0 0 20px 20px}.nv:hover,.nv.on{transform:none}}
+@media print{.card::before,.hero:after{display:none!important}.card,.card:hover{background:#fff!important;transform:none!important;box-shadow:none!important}
+ main>*,.msg{animation:none!important}input,select,textarea{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important}.top h2,.card h3{color:#000!important;background:none!important;-webkit-background-clip:initial!important}}
