@@ -83,7 +83,7 @@ function kodeInfo(){const n=S.profil.npsn,o=KS()[n]||{};
  return null}
 const kodeBanner=()=>{const k=kodeInfo();return k?'<div class="msg e noprint" style="margin-bottom:12px">'+esc(k.msg)+'</div>':''};
 function ensureKode(force){const g=GAS(),n=S.profil.npsn;if(!g.url||!n||GT.busy)return;if(!force&&(GT.done[n]||(GT.fail[n]&&Date.now()-GT.fail[n]<60000)))return;GT.busy=1;GT.done[n]=1;
- gasCall({npsn:n}).then(r=>{if(r&&r.ok&&r.data&&r.data.npsn==n&&r.data.kode){mergeKS(r.data,1);delete GT.fail[n];S.gasInfo={t:new Date().toLocaleString('id-ID'),n:Object.keys(KS()).length};save();toast('Kode sekolah '+r.data.kode+' terisi otomatis')}
+ gasCall({npsn:n,device:localStorage.getItem('bosp_dev')||''}).then(r=>{if(r&&r.ok&&r.data&&r.data.npsn==n&&r.data.kode){mergeKS(r.data,1);delete GT.fail[n];S.gasInfo={t:new Date().toLocaleString('id-ID'),n:Object.keys(KS()).length};save();toast('Kode sekolah '+r.data.kode+' terisi otomatis')}
   else{GT.fail[n]=Date.now();S.gasInfo={err:(r&&r.error)||'jawaban tidak valid'};save();if(force)toast(S.gasInfo.err)}}).catch(e=>{GT.done[n]=0;GT.fail[n]=Date.now();S.gasInfo={err:e.message};save();if(force)toast('Gagal: '+e.message)}).finally(()=>{GT.busy=0;if(page=='profil'||page=='beranda'||page=='standing')draw()})}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
 /* ---------- logika inti ---------- */
@@ -641,3 +641,36 @@ V.panduan=()=>{
  +kartu('Cadangan data (penting)','profil',[['Unduh cadangan','File .json setelah tiap pencairan'],['Simpan aman','Jangan unggah ke GitHub'],['Pulihkan','“Pulihkan dari cadangan” di komputer lain']],'“Reset ke data bawaan” menghapus data dan dokumen di browser ini. Unduh cadangan lebih dulu.');
 };
 if(page=='panduan')draw();
+
+/* ---------- REGISTRASI PERANGKAT ---------- */
+(function(){
+ let dev=localStorage.getItem('bosp_dev');
+ if(!/^[a-f0-9]{32}$/.test(dev||'')){dev=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('bosp_dev',dev)}
+ const kirim=d=>fetch(GAS_URL,{method:'POST',body:JSON.stringify(Object.assign({device:dev},d)),credentials:'omit'}).then(r=>r.json());
+ let box=null;
+ const buka=()=>{if(!box)return;box.remove();box=null;[...document.body.children].forEach(e=>e.inert=false);GT.done={};GT.fail={};draw()};
+ function tampil(st,pesan){
+  if(!box){[...document.body.children].forEach(e=>e.inert=true);box=document.createElement('div');box.className='noprint';
+   box.style.cssText='position:fixed;inset:0;z-index:99999;background:#0f1f45;overflow:auto;display:flex;padding:16px';document.body.appendChild(box)}
+  const isi=(id,l)=>'<label style="display:block;margin:10px 0">'+l+'<input id="rg_'+id+'" maxlength="80" style="display:block;width:100%;box-sizing:border-box;padding:9px;margin-top:4px;border:1px solid #cbd5e1;border-radius:8px"></label>';
+  const teks={MENUNGGU:'Pendaftaran terkirim. Menunggu persetujuan admin.',DITOLAK:'Pendaftaran ditolak. Hubungi admin.',NONAKTIF:'Akses dinonaktifkan. Hubungi admin.'}[st];
+  box.innerHTML='<div style="margin:auto;background:#fff;color:#1e293b;border-radius:16px;padding:24px;width:100%;max-width:400px"><h3>Registrasi Aplikasi BOSP</h3>'
+   +(teks?'<p>'+teks+'</p><button class="sec" id="rg_cek">Cek status</button>':isi('sekolah','Nama sekolah')+isi('npsn','NPSN')+isi('ops','Nama operator')+isi('hp','No. HP')+'<p style="font-size:12px">Data ini dikirim ke admin untuk aktivasi perangkat.</p><button class="sec" id="rg_kirim">Daftar</button>')
+   +'<p id="rg_msg" style="color:#b91c1c;font-size:13px">'+(pesan||'')+'</p></div>';
+  const msg=t=>box&&(box.querySelector('#rg_msg').textContent=t),b=box.querySelector('button');
+  b.onclick=()=>{
+   const d={action:teks?'status':'daftar'};
+   if(!teks){for(const k of ['sekolah','npsn','ops','hp'])d[k]=box.querySelector('#rg_'+k).value.trim();
+    if(!d.sekolah||!d.ops||!/^\d{6,10}$/.test(d.npsn)||d.hp.replace(/\D/g,'').length<9)return msg('Isi semua kolom. NPSN dan No. HP harus angka yang benar.')}
+   b.disabled=true;msg('Menghubungi server…');
+   kirim(d).then(r=>{if(!r.ok){b.disabled=false;return msg(r.error)}
+    if(!teks){S.profil.npsn=d.npsn;S.profil.nama=d.sekolah;save()}
+    terapkan(r.status,r.status=='MENUNGGU'&&teks?'Belum diaktifkan. Coba lagi nanti.':'')}).catch(()=>{b.disabled=false;msg('Gagal terhubung. Periksa internet.')})};
+ }
+ function terapkan(st,pesan){
+  if(st=='AKTIF'){localStorage.setItem('bosp_akses','AKTIF');buka()}
+  else{localStorage.removeItem('bosp_akses');tampil(st,pesan)}
+ }
+ if(localStorage.getItem('bosp_akses')!='AKTIF')tampil('BELUM');
+ kirim({action:'status'}).then(r=>{if(r.ok&&(r.status!='BELUM'||localStorage.getItem('bosp_akses')))terapkan(r.status)}).catch(()=>{});
+})();
