@@ -1,0 +1,24 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Admin Registrasi BOSP</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#1e293b}input,button{padding:8px 12px;margin:2px;border:1px solid #cbd5e1;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e2e8f0;padding:7px;text-align:left}#w{overflow-x:auto}</style></head><body>
+<h2>Admin Registrasi</h2>
+<p><input id="p" type="password" placeholder="Kata sandi admin"><button id="m">Masuk / Muat ulang</button> <span id="s"></span></p>
+<div id="w"><table id="t"></table></div>
+<script>
+const URL_GAS='https://script.google.com/macros/s/AKfycbwFTOFaqaQA9nkjo-sZJEQVYCvC2AWIIIF7FiknsDn7UbeODWod4_bweQkUZw81KbAECA/exec';
+const $=i=>document.getElementById(i);
+function panggil(d){$('s').textContent='Memproses…';
+ fetch(URL_GAS,{method:'POST',credentials:'omit',body:JSON.stringify(Object.assign({pass:$('p').value},d))}).then(r=>r.json()).then(r=>{
+  if(!r.ok){$('s').textContent=r.error;return}
+  $('s').textContent=r.data.length+' pendaftar, '+r.data.filter(x=>x.status=='MENUNGGU').length+' menunggu';tampil(r.data)
+ }).catch(()=>{$('s').textContent='Gagal terhubung.'})}
+function tampil(a){const t=$('t');t.textContent='';
+ const h=t.insertRow();['Waktu','NPSN','Sekolah','Operator','No. HP','Status','Tindakan'].forEach(x=>h.appendChild(document.createElement('th')).textContent=x);
+ a.slice().reverse().forEach(x=>{const r=t.insertRow();[x.waktu,x.npsn,x.sekolah,x.ops,x.hp,x.status].forEach(v=>r.insertCell().textContent=v);
+  const c=r.insertCell();[['Aktifkan','AKTIF'],['Tolak','DITOLAK'],['Nonaktifkan','NONAKTIF']].forEach(([l,s])=>{const b=c.appendChild(document.createElement('button'));b.textContent=l;b.disabled=x.status==s;
+   b.onclick=()=>{if(confirm(l+' '+x.sekolah+' ('+x.ops+')?'))panggil({action:'admin_set',device:x.device,status:s})}})})}
+$('m').onclick=()=>panggil({action:'admin_list'});
+$('p').onkeydown=e=>{if(e.key=='Enter')$('m').click()};
+</script></body></html>
