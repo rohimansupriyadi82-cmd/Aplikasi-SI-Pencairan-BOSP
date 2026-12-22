@@ -2,23 +2,61 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Admin Registrasi BOSP</title>
-<style>body{font-family:system-ui,sans-serif;margin:16px;color:#1e293b}input,button{padding:8px 12px;margin:2px;border:1px solid #cbd5e1;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e2e8f0;padding:7px;text-align:left}#w{overflow-x:auto}</style></head><body>
-<h2>Admin Registrasi</h2>
-<p><input id="p" type="password" placeholder="Kata sandi admin"><button id="m">Masuk / Muat ulang</button> <span id="s"></span></p>
-<div id="w"><table id="t"></table></div>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#1e293b;background:#f1f5fb}
+header{background:linear-gradient(120deg,#1e1b4b,#4338ca 55%,#0e7490);color:#fff;padding:36px 16px 76px;text-align:center}
+header h1{margin:8px 0 4px;font-size:28px}header p{margin:0;opacity:.8}
+.logo{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#fbbf24,#f97316);font-size:28px;box-shadow:0 8px 24px #0004}
+main{max-width:980px;margin:-48px auto 32px;padding:0 16px}
+.box{background:#fff;border-radius:18px;box-shadow:0 10px 30px #1e1b4b1f;padding:18px}
+.login{display:flex;gap:10px;flex-wrap:wrap}input{flex:1 1 200px;padding:12px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:0}input:focus{border-color:#6366f1}
+button,.wa{border:0;border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;transition:transform .15s}
+button:hover:enabled,.wa:hover{transform:translateY(-2px)}button:disabled{opacity:.35;cursor:default}
+#m{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff}#lihat{background:#eef2ff;color:#4338ca}
+#s{display:block;margin-top:10px;font-size:14px;color:#64748b;min-height:18px}
+#st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+#st button{background:#fff;text-align:left;border-top:4px solid var(--w);box-shadow:0 4px 14px #1e1b4b14;color:#64748b}#st b{display:block;font-size:26px;color:#1e293b}#st .pilih{background:#eef2ff}
+#cari{width:100%;margin-bottom:14px;background:#fff}
+#t{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.k{background:#fff;border-radius:16px;padding:16px;border-left:6px solid var(--w);box-shadow:0 6px 18px #1e1b4b14;overflow-wrap:anywhere}
+.k h3{margin:8px 0;font-size:17px}.k p{margin:3px 0;font-size:13px;color:#64748b}
+.lb{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--w);color:#fff}
+.ak{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.ak button,.wa{padding:8px 12px;font-size:13px}
+.wa{display:inline-block;background:#dcfce7;color:#166534;margin-top:8px}
+</style></head><body>
+<header><span class="logo">🛡️</span><h1>Admin Registrasi</h1><p>Aplikasi Pencairan BOSP</p></header>
+<main>
+<div class="box"><div class="login"><input id="p" type="password" placeholder="Kata sandi admin" autocomplete="current-password"><button id="lihat">👁 Lihat</button><button id="m">Masuk / Muat ulang</button></div><span id="s"></span></div>
+<div id="data" hidden><div id="st"></div><input id="cari" placeholder="🔍 Cari sekolah, NPSN, operator, atau No. HP"><div id="t"></div></div>
+</main>
 <script>
 const URL_GAS='https://script.google.com/macros/s/AKfycbwFTOFaqaQA9nkjo-sZJEQVYCvC2AWIIIF7FiknsDn7UbeODWod4_bweQkUZw81KbAECA/exec';
 const $=i=>document.getElementById(i);
-function panggil(d){$('s').textContent='Memproses…';
+const WARNA={MENUNGGU:'#f59e0b',AKTIF:'#16a34a',DITOLAK:'#dc2626',NONAKTIF:'#64748b'};
+let semua=[],saring='';
+const buat=(induk,tag,teks,kelas)=>{const e=induk.appendChild(document.createElement(tag));if(teks!=null)e.textContent=teks;if(kelas)e.className=kelas;return e};
+function panggil(d){$('s').textContent='Memproses…';$('m').disabled=true;
  fetch(URL_GAS,{method:'POST',credentials:'omit',body:JSON.stringify(Object.assign({pass:$('p').value},d))}).then(r=>r.json()).then(r=>{
   if(!r.ok){$('s').textContent=r.error;return}
-  $('s').textContent=r.data.length+' pendaftar, '+r.data.filter(x=>x.status=='MENUNGGU').length+' menunggu';tampil(r.data)
- }).catch(()=>{$('s').textContent='Gagal terhubung.'})}
-function tampil(a){const t=$('t');t.textContent='';
- const h=t.insertRow();['Waktu','NPSN','Sekolah','Operator','No. HP','Status','Tindakan'].forEach(x=>h.appendChild(document.createElement('th')).textContent=x);
- a.slice().reverse().forEach(x=>{const r=t.insertRow();[x.waktu,x.npsn,x.sekolah,x.ops,x.hp,x.status].forEach(v=>r.insertCell().textContent=v);
-  const c=r.insertCell();[['Aktifkan','AKTIF'],['Tolak','DITOLAK'],['Nonaktifkan','NONAKTIF']].forEach(([l,s])=>{const b=c.appendChild(document.createElement('button'));b.textContent=l;b.disabled=x.status==s;
+  semua=r.data;$('data').hidden=false;$('s').textContent=r.data.length+' pendaftar, '+r.data.filter(x=>x.status=='MENUNGGU').length+' menunggu';tampil()
+ }).catch(()=>{$('s').textContent='Gagal terhubung.'}).finally(()=>{$('m').disabled=false})}
+function tampil(){
+ const st=$('st');st.textContent='';
+ [['','Semua','#6366f1'],['MENUNGGU','Menunggu'],['AKTIF','Aktif'],['DITOLAK','Ditolak'],['NONAKTIF','Nonaktif']].forEach(([k,l,w])=>{
+  const b=buat(st,'button',null,saring==k?'pilih':'');b.style.setProperty('--w',w||WARNA[k]);
+  buat(b,'b',semua.filter(x=>!k||x.status==k).length);buat(b,'span',l);b.onclick=()=>{saring=k;tampil()}});
+ const t=$('t'),q=$('cari').value.toLowerCase();t.textContent='';
+ const a=semua.slice().reverse().filter(x=>(!saring||x.status==saring)&&[x.sekolah,x.npsn,x.ops,x.hp].join(' ').toLowerCase().includes(q));
+ if(!a.length)buat(t,'p','Belum ada data di sini.');
+ a.forEach(x=>{const k=buat(t,'div',null,'k');k.style.setProperty('--w',WARNA[x.status]||'#64748b');
+  buat(k,'span',x.status,'lb');buat(k,'h3',x.sekolah);
+  buat(k,'p','NPSN '+x.npsn);buat(k,'p','👤 '+x.ops);buat(k,'p','📱 '+x.hp);buat(k,'p','🕒 '+x.waktu);
+  const wa=buat(k,'a','💬 Chat WhatsApp','wa');wa.href='https://wa.me/'+String(x.hp).replace(/\D/g,'').replace(/^0/,'62');wa.target='_blank';wa.rel='noopener noreferrer';
+  const c=buat(k,'div',null,'ak');
+  [['Aktifkan','AKTIF'],['Tolak','DITOLAK'],['Nonaktifkan','NONAKTIF']].forEach(([l,s])=>{const b=buat(c,'button',l);b.disabled=x.status==s;b.style.background=WARNA[s];b.style.color='#fff';
    b.onclick=()=>{if(confirm(l+' '+x.sekolah+' ('+x.ops+')?'))panggil({action:'admin_set',device:x.device,status:s})}})})}
 $('m').onclick=()=>panggil({action:'admin_list'});
 $('p').onkeydown=e=>{if(e.key=='Enter')$('m').click()};
+$('cari').oninput=tampil;
+$('lihat').onclick=()=>{$('p').type=$('p').type=='password'?'text':'password'};
 </script></body></html>
