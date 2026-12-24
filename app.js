@@ -753,13 +753,13 @@ document.head.insertAdjacentHTML('beforeend','<style>#rgBox{position:fixed;inset
   const tahap=st=='MENUNGGU'?2:1,ikon={MENUNGGU:'⏳',DITOLAK:'⛔',NONAKTIF:'🔒'}[st];
   box.innerHTML='<div class="rg"><div class="rg-a"><em>🏫</em><h2>Pencairan BOSP</h2><p>Administrasi dana sekolah jadi lebih rapi dan cepat.</p><ul><li>📥 Impor RKAS</li><li>📝 Penawaran &amp; Pinbuk</li><li>✉️ Standing Instruction</li><li>📊 Cetak &amp; Ekspor Excel</li></ul></div>'
    +'<div class="rg-b"><h3>'+'Registrasi Aplikasi Pembuatan SI Pencairan'+'</h3><div class="rg-s">'+['Daftar','Persetujuan','Aktif'].map((t,n)=>'<div class="'+(n+1<=tahap?'on':'')+'"><b>'+(n+1)+'</b>'+t+'</div>').join('')+'</div>'
-   +(teks?'<div class="rg-w"><em>'+ikon+'</em><p>'+teks+'</p></div><button id="rg_cek">🔄 Cek status</button>':isi('sekolah','Nama sekolah','🏫','Contoh: SD Negeri Contoh 01')+isi('npsn','NPSN','🔢','Contoh: 12345678','numeric')+isi('ops','Nama operator','👤','Nama lengkap')+isi('hp','No. HP','📱','08xxxxxxxxxx','tel')+'<button id="rg_kirim">Daftar sekarang ➜</button><small>🔐 Data dikirim ke admin untuk aktivasi perangkat.</small>')
+   +(teks?'<div class="rg-w"><em>'+ikon+'</em><p>'+teks+'</p></div><button id="rg_cek">🔄 Cek status</button>':isi('sekolah','Nama sekolah','🏫','Contoh: SD Negeri Contoh 01')+isi('npsn','NPSN','🔢','Contoh: 12345678','numeric')+isi('ops','Nama operator','👤','Nama lengkap')+isi('hp','No. HP','📱','08xxxxxxxxxx','tel')+isi('kode','Kode pendaftaran','🔑','Minta ke admin')+'<button id="rg_kirim">Daftar sekarang ➜</button><small>🔐 Data dikirim ke admin untuk aktivasi perangkat.</small>')
    +'<p id="rg_msg">'+(pesan||'')+'</p></div></div>';
   const msg=t=>box&&(box.querySelector('#rg_msg').textContent=t),b=box.querySelector('button');
   b.onclick=()=>{
    const d={action:teks?'status':'daftar'};
-   if(!teks){for(const k of ['sekolah','npsn','ops','hp'])d[k]=box.querySelector('#rg_'+k).value.trim();
-    if(!d.sekolah||!d.ops||!/^\d{6,10}$/.test(d.npsn)||d.hp.replace(/\D/g,'').length<9)return msg('Isi semua kolom. NPSN dan No. HP harus angka yang benar.')}
+   if(!teks){for(const k of ['sekolah','npsn','ops','hp','kode'])d[k]=box.querySelector('#rg_'+k).value.trim();
+    if(!d.sekolah||!d.ops||!/^\d{6,10}$/.test(d.npsn)||!d.kode||d.hp.replace(/\D/g,'').length<9)return msg('Isi semua kolom. NPSN dan No. HP harus angka yang benar.')}
    b.disabled=true;msg('Menghubungi server…');
    kirim(d).then(r=>{if(!r.ok){b.disabled=false;return msg(r.error)}
     if(!teks){S.profil.npsn=d.npsn;S.profil.nama=d.sekolah;save()}
