@@ -53,13 +53,19 @@ function panggil(d,diam){if(!diam)$('s').textContent='Memproses…';
  fetch(URL_GAS,{method:'POST',credentials:'omit',body:JSON.stringify(Object.assign({pass:sandi},d))}).then(r=>r.json()).then(r=>{
   if(!r.ok){$('s').textContent=r.error;if(/sandi salah/i.test(r.error))keluar(r.error);return}
   if(!Array.isArray(r.data)){$('s').textContent='Server belum mendukung perintah ini.';return}
-  semua=r.data;masuk(true);const n=r.data.filter(x=>x.status=='MENUNGGU').length;
+  semua=r.data;masuk(true);tampilKode(r.kode);const n=r.data.filter(x=>x.status=='MENUNGGU').length;
   document.title=(n?'('+n+') ':'')+'Admin Registrasi BOSP';
   $('s').textContent=(n?'🔔 '+n+' menunggu persetujuan':'✅ Tidak ada antrean')+' • diperbarui '+new Date().toLocaleTimeString('id-ID');tampil()
  }).catch(()=>{$('s').textContent='Gagal terhubung. Coba tekan tombol lagi.'})}
+function tampilKode(kode){let k=$('kd');if(!k){k=document.createElement('div');k.id='kd';$('data').prepend(k);
+ k.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:14px 16px;border-radius:14px;border:2px dashed #e9a100;background:#fff8e1;color:#3a2a00'}
+ k.textContent='';k.hidden=!kode;if(!kode)return;
+ const t=buat(k,'div');buat(t,'div','🔑 Kode pendaftaran');buat(t,'b',kode).style.cssText='font-size:22px;letter-spacing:.12em;word-break:break-all';
+ const b=buat(k,'button','Salin kode');b.style.cssText='background:#e9a100;color:#221800';
+ b.onclick=()=>navigator.clipboard.writeText(kode).then(()=>{b.textContent='Tersalin ✓'}).catch(()=>{b.textContent='Salin manual'})}
 function masuk(ya){$('data').hidden=!ya;$('alat').hidden=!ya;$('ingat').hidden=ya;['p','lihat','m'].forEach(i=>$(i).hidden=ya);
  if(ya){if($('cek').checked)try{localStorage.setItem('bosp_admin',sandi)}catch(e){}if(!pewaktu)pewaktu=setInterval(()=>{if(!document.hidden)panggil({action:'admin_list'},1)},60000)}}
-function keluar(pesan){try{localStorage.removeItem('bosp_admin')}catch(e){}clearInterval(pewaktu);pewaktu=0;sandi='';semua=[];$('p').value='';$('t').textContent='';masuk(false);$('s').textContent=pesan||'Anda sudah keluar.';document.title='Admin Registrasi BOSP'}
+function keluar(pesan){try{localStorage.removeItem('bosp_admin')}catch(e){}clearInterval(pewaktu);pewaktu=0;sandi='';semua=[];tampilKode('');$('p').value='';$('t').textContent='';masuk(false);$('s').textContent=pesan||'Anda sudah keluar.';document.title='Admin Registrasi BOSP'}
 function tampil(){
  const st=$('st');st.textContent='';
  [['','Semua','#6366f1'],['MENUNGGU','Menunggu'],['AKTIF','Aktif'],['DITOLAK','Ditolak'],['NONAKTIF','Nonaktif']].forEach(([k,l,w])=>{
