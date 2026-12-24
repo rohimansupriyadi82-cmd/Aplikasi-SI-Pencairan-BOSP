@@ -449,7 +449,7 @@ id.alamat=hv('Alamat');id.kab=hv('Kabupaten');id.prov=hv('Provinsi');if(hv('Nama
 id.kec=mt(/Kec\.\s*([A-Za-z ]+?),/);const sm=txt.match(/4\.3\.\d\.\d+\.\s*(.+?)\s+([\d.]{5,})/);id.sumber=sm?sm[1].trim():'';id.penerimaan=sm?money(sm[2]):0;
 const rows=[];let tot=null;
 for(let p=1;p<=pdf.numPages;p++){const ws=W.filter(w=>w.p==p),starts=ws.filter(w=>w.x<60&&/^\d+\.$/.test(w.t)).sort((a,b)=>a.top-b.top);
-const tl=ws.find(w=>w.t=='Jumlah'&&w.x>150&&w.x<470),cut=tl?tl.top-3:1e9;
+const tl=ws.find(w=>w.t=='Jumlah'&&w.x>150&&w.x<470),ft=L.filter(l=>l.p==p&&l.top>Math.max(0,...starts.slice(0,1).map(s=>s.top))&&/Halaman\s*:?\s*\d+|Nama Sekolah\s*:/i.test(l.s)).map(l=>l.top-4),cut=Math.min(tl?tl.top-3:1e9,...ft); /* kaki halaman tidak ikut dibaca */
 if(tl)tot=ws.filter(w=>Math.abs(w.top-tl.top)<3&&w.x>=610).map(w=>({v:money(w.t),x1:w.x1}));
 starts.forEach((s,i)=>{if(s.top>=cut)return;const a=s.top-3,b=Math.min(i+1<starts.length?starts[i+1].top-3:1e9,cut),R=ws.filter(w=>w.top>=a&&w.top<b&&w.x>=60).sort((x,y)=>x.top-y.top||x.x-y.x);
 const z=(lo,hi)=>R.filter(w=>w.x>=lo&&w.x<hi),ur=z(165,462).map(w=>w.t).join(' ').trim();
