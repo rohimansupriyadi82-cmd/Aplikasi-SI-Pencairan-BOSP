@@ -90,8 +90,11 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setT
 const per=()=>{const c=S.ctx;return`Triwulan ${c.tw}`};const pcn=()=>`Pencairan Ke-${S.ctx.pc}`;
 const periodeTxt=()=>{const c=S.ctx;return c.m1==c.m2?BLN[c.m1-1]:BLN[c.m1-1]+' s.d '+BLN[c.m2-1]};
 function gen(){const{tw,pc,m1,m2}=S.ctx,rows=[];let cur=null;
+const sudah={},kunci=x=>[x.kk,x.kr,x.uraian,x.hrg].join('|'); /* qty yang sudah dicairkan di pencairan lain pada triwulan ini */
+Object.values(S.saved).forEach(d=>{if(d.tw==tw&&d.pc!=pc)d.rows.forEach(x=>{if(!x.head)sudah[kunci(x)]=(sudah[kunci(x)]||0)+(+x.rq||0)})});
 S.rkas.forEach((r,i)=>{if(!r.kr){cur={head:1,kk:r.kk,uraian:r.u,ri:i};return}
-const q=r.tq?r.tq[tw-1]:sum(r.vol.slice(m1-1,m2));if(q>0){if(cur&&!cur.in){rows.push(cur);cur.in=1}
+let q=r.tq?r.tq[tw-1]:sum(r.vol.slice(m1-1,m2));
+if(r.tq){const k=kunci({kk:r.kk,kr:r.kr,uraian:r.u,hrg:r.hrg}),a=Math.min(q,sudah[k]||0);if(a){sudah[k]-=a;q-=a;if(q<1e-9)q=0}}if(q>0){if(cur&&!cur.in){rows.push(cur);cur.in=1}
 rows.push({kr:r.kr,kk:r.kk,uraian:r.u,qty:q,sat:r.sat,hrg:r.hrg,rq:q,rh:r.hrg,cara:'Non Tunai',pen:'',ri:i})}});
 const auto=autoFill(rows);S.doc={tw,pc,m1,m2,rows,pajak:{},auto};save()}
 function calc(d){const o=d.rows.map(()=>({pj:0,rj:0}));let h=-1,nt=0,tn=0;
@@ -483,13 +486,13 @@ function diag(x,it,ok){
  if(w2.length)h+=`<h3 style="margin:14px 0 8px">${w2.length} baris perlu dicek ulang (pemeriksaan tambahan)</h3><div class="tw" style="max-height:260px"><table><tr><th>Kode rekening</th><th>Uraian</th><th>Catatan</th></tr>${w2.map(o=>`<tr><td>${esc(o.r.kr)}</td><td>${esc(String(o.r.u||'').slice(0,80))}</td><td>${esc(o.m)}</td></tr>`).join('')}</table></div>`;
  return h}
 V.impor=()=>{const x=IMP;let sm='';
-if(x&&x.type=='pdf'){const i=x.id,it=x.rows.filter(r=>r.kr),ok=x.doc&&x.doc.slice(-4).every((v,k)=>v==x.twt[k]),q=Math.ceil((new Date().getMonth()+1)/3),dt=x.twt[q-1]>0?q:(x.twt.findIndex(v=>v>0)+1||1);
+if(x&&x.type=='pdf'){const i=x.id,it=x.rows.filter(r=>r.kr),ok=x.doc&&x.doc.slice(-4).every((v,k)=>v==x.twt[k]),q=0; /* triwulan wajib dipilih pengguna, tidak ditebak dari tanggal */
 const F=[['Nama sekolah','nama'],['NPSN','npsn'],['Kecamatan','kec'],['Bank bjb Cabang/KCP (untuk surat “Kepada Yth.”)','kcp'],['Tahun anggaran','ta'],['Sumber dana','sumber']];
 sm=`<div class="card"><h3>Hasil pembacaan: ${esc(x.file)}</h3><div class="grid" style="margin:14px 0"><div class="card stat"><span class="ic">${ico('doc')}</span><div><span>Item belanja</span><b>${it.length}</b></div></div><div class="card stat"><span class="ic">${ico('tab')}</span><div><span>Baris kegiatan</span><b>${x.rows.length-it.length}</b></div></div><div class="card stat"><span class="ic">${ico('coin')}</span><div><span>Total belanja</span><b>Rp ${rp(x.total)}</b></div></div></div>
 <div class="msg ${ok&&!x.bad&&!diag2(it).length?'k':'e'}">${ok&&!x.bad&&!diag2(it).length?'Terverifikasi: total tiap triwulan dan setiap baris sama dengan angka “Jumlah” di dokumen ('+it.length+' baris dicek ganda dengan volume × tarif). Tetap cocokkan total belanja dan rencana per triwulan dengan dokumen asli.':'Perhatian: ada selisih dengan total di dokumen ('+(x.bad?x.bad+' baris tidak cocok. ':'')+'rincian ada di bawah dan di menu Data RKAS).'}</div>${diag(x,it,ok)}
 <h3 style="margin:14px 0 8px">Identitas sekolah dari dokumen</h3><div class="kv">${F.map(([l,k])=>`<span>${l}</span><input id="im_${k}" value="${esc(i[k]||S.profil[k])}">`).join('')}</div>
 <h3 style="margin:16px 0 8px">Rencana per triwulan &amp; dana diterima</h3><table style="max-width:560px"><tr><th>Triwulan</th><th>Rencana belanja</th></tr>${x.twt.map((v,k)=>`<tr><td>Triwulan ${k+1}</td><td class="n">Rp ${rp(v)}</td></tr>`).join('')}</table>
-<div class="kv" style="margin-top:12px"><span>Dana Tahap 1 (TW 1–2)</span><input id="im_t1" type="number" value="${x.twt[0]+x.twt[1]}"><span>Dana Tahap 2 (TW 3–4)</span><input id="im_t2" type="number" value="${x.twt[2]+x.twt[3]}"><span>Buat penawaran untuk</span><select id="im_tw">${[1,2,3,4].map(n=>`<option value="${n}" ${n==dt?'selected':''}>Triwulan ${n}</option>`).join('')}</select></div>
+<div class="kv" style="margin-top:12px"><span>Dana Tahap 1 (TW 1–2)</span><input id="im_t1" type="number" value="${x.twt[0]+x.twt[1]}"><span>Dana Tahap 2 (TW 3–4)</span><input id="im_t2" type="number" value="${x.twt[2]+x.twt[3]}"><span>Buat penawaran untuk</span><select id="im_tw"><option value="">— pilih triwulan —</option>${[1,2,3,4].map(n=>`<option value="${n}">Triwulan ${n} — Rp ${rp(x.twt[n-1])}</option>`).join('')}</select></div>
 <p class="msg">RKAS lama diganti. Dokumen penawaran yang sudah tersimpan tidak dihapus. Nama kepala sekolah dan bendahara tidak diubah (silakan cek di Profil &amp; Data).</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="amb" onclick="applyImp(1)">Terapkan &amp; buat penawaran</button><button onclick="applyImp(0)">Terapkan saja</button><button class="sec" onclick="IMP=null;draw()">Batal</button></div></div>`}
 else if(x){const it=x.rows.filter(r=>r.kr),pg=sum(it.map(r=>sum(r.vol)*r.hrg)),mo=BLN.map((b,m)=>[b,sum(it.map(r=>r.vol[m]*r.hrg))]).filter(a=>a[1]>0);
@@ -500,6 +503,7 @@ sm=`<div class="card"><h3>Hasil pembacaan: ${esc(x.file)}</h3><div class="grid" 
 return head('Impor RKAS')+`<div class="card"><h3>Unggah RKAS per triwulan</h3><p style="color:var(--mut);margin:6px 0 0">Gunakan file PDF <b>Kertas Kerja RKAS per Triwulan</b> dari ARKAS. Identitas sekolah, dana, dan seluruh rincian belanja dibaca otomatis. File Excel (.xlsx/.xlsm/.csv) juga bisa.</p><p class="msg">PDF dibaca berdasarkan posisi tulisan, jadi jika format dari aplikasi RKAS berubah hasilnya bisa meleset. Setelah impor, bandingkan total triwulan dengan dokumen asli.</p>
 <label class="dz" ondragover="event.preventDefault()" ondrop="event.preventDefault();onFile(event.dataTransfer.files[0])"><svg viewBox="0 0 24 24"><path d="${IC.up}"/></svg><b>Tarik file RKAS ke sini</b>atau klik untuk memilih (PDF, XLSX, XLSM, CSV)<input type="file" hidden accept=".pdf,.xlsx,.xlsm,.xls,.csv" onchange="onFile(this.files[0])"></label></div>`+sm};
 function applyImp(go2){const x=IMP;let tw=S.ctx.tw;
+if(go2&&x.type=='pdf'){const e=document.getElementById('im_tw');if(e&&!e.value){toast('Pilih dulu triwulan untuk penawaran');e.focus();return}}
 if(x.type=='pdf'){const it=x.rows.filter(r=>r.kr),cocok=x.doc&&x.doc.slice(-4).every((v,k)=>v==x.twt[k]);
 if((!cocok||x.bad||diag2(it).length)&&!confirm('PERHATIAN: hasil baca belum cocok dengan angka di PDF RKAS.\n\nPilih Batal, lalu periksa rinciannya. Pilih OK hanya jika tetap ingin memakai data ini.'))return}
 if(x.type=='pdf'){const g=k=>{const e=document.getElementById('im_'+k);return e?e.value.trim():''};['nama','npsn','kec','kcp','ta','sumber'].forEach(k=>{if(g(k))S.profil[k]=g(k)});S.dana.t1=+g('t1')||0;S.dana.t2=+g('t2')||0;tw=+g('tw')||1;S.rkas=x.rows.map(r=>({kr:r.kr,kk:r.kk,u:r.u,sat:r.sat,hrg:r.hrg,vol:r.vol,tq:r.tq}));
@@ -525,7 +529,9 @@ const ctxBar=()=>{const c=S.ctx;return`<div class="ctx noprint"><label>Sumber da
 <label>Pencairan<select onchange="setC('pc',+this.value)">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n==c.pc?'selected':''} value="${n}">Ke-${n}</option>`).join('')}</select></label>
 <label>Bulan<select onchange="setC('m1',+this.value)">${BLN.map((b,i)=>`<option ${i+1==c.m1?'selected':''} value="${i+1}">${b}</option>`).join('')}</select> s.d <select onchange="setC('m2',+this.value)">${BLN.map((b,i)=>`<option ${i+1==c.m2?'selected':''} value="${i+1}">${b}</option>`).join('')}</select></label>
 <label style="margin-left:auto">Sisa dana <b>Rp ${rp(avail())}</b></label></div>`};
-function setC(k,v){const c=S.ctx;c[k]=v;if(k=='tw'){c.m1=(v-1)*3+1;c.m2=v*3}if(c.m2<c.m1)c.m2=c.m1;save();draw()}
+function setC(k,v){const c=S.ctx,d=S.doc,pindah=d&&(k=='tw'||k=='pc')&&S.rkas.length;
+if(pindah){const s=S.saved[key(d.tw,d.pc)];if((!s||JSON.stringify(s)!=JSON.stringify(d))&&!confirm('Penawaran Triwulan '+d.tw+' Ke-'+d.pc+' belum disimpan. Lanjut pindah periode?\n\nPilih Batal untuk menyimpannya dulu.')){draw();return}}
+c[k]=v;if(pindah){if(k=='tw'){c.pc=1;c.m1=(v-1)*3+1;c.m2=v*3}if(S.saved[key(c.tw,c.pc)])return openSaved(key(c.tw,c.pc));gen();draw();return}if(k=='tw'){c.m1=(v-1)*3+1;c.m2=v*3}if(c.m2<c.m1)c.m2=c.m1;save();draw()}
 const key=(tw,pc)=>tw+'|'+pc;
 const head=(t,extra='')=>`<div class="top"><h2>${t}</h2>${extra}</div>`;
 /* ---------- halaman ---------- */
