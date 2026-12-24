@@ -459,7 +459,7 @@ if(!it){rows.push({kr:'',kk:pr,u:ur,sat:'',hrg:0,vol:Array(12).fill(0)});return}
 const m=it.match(/^(\d\.\d\.\d{2}\.\d{2}\.\d{2}\.)([\d.]*)$/),c4=rk.find(w=>/^\d{4}$/.test(w.t)),mo=R.filter(w=>w.x>=610),amt=[0,0,0,0],jm=[];
 mo.forEach(w=>{const v=money(w.t);if(w.x1<=695)jm.push(v);else amt[w.x1<=755?0:w.x1<=815?1:w.x1<=875?2:3]=v});
 const vo=R.filter(w=>w.x>=462&&w.x1<=506.5&&/^[\d,.]+$/.test(w.t)).map(w=>w.t).join(''),sat=z(506,546).map(w=>w.t).reduce((r,w)=>r+(r&&!/\/$/.test(r)&&w[0]!='/'?' ':'')+w,'').replace('/h ari','/hari'),hr=z(546,610).map(w=>w.t).join('').replace(/\D/g,'');
-const hrg=parseInt(hr,10)||0,tq=amt.map(v=>hrg?Math.round(v/hrg*100)/100:0),vol=Array(12).fill(0);tq.forEach((q,k)=>vol[k*3]=q);
+const hrg=parseInt(hr,10)||0,tq=amt.map(v=>hrg?v/hrg:0) /* tanpa pembulatan supaya qty x harga = nilai RKAS */,vol=Array(12).fill(0);tq.forEach((q,k)=>vol[k*3]=q);
 rows.push({kr:(m[1]+(c4?c4.t:'')),kk:m[2],u:ur,sat:sat,hrg:hrg,vol:vol,tq:tq,_a:amt,_j:jm[0]||0,_q:parseFloat(vo.replace(',','.'))||0})})}
 const items=rows.filter(r=>r.kr),twt=[0,1,2,3].map(k=>sum(items.map(r=>r._a[k])));
 const tt=tot?tot.slice().sort((a,b)=>a.x1-b.x1).map(o=>o.v):null;
@@ -500,6 +500,8 @@ sm=`<div class="card"><h3>Hasil pembacaan: ${esc(x.file)}</h3><div class="grid" 
 return head('Impor RKAS')+`<div class="card"><h3>Unggah RKAS per triwulan</h3><p style="color:var(--mut);margin:6px 0 0">Gunakan file PDF <b>Kertas Kerja RKAS per Triwulan</b> dari ARKAS. Identitas sekolah, dana, dan seluruh rincian belanja dibaca otomatis. File Excel (.xlsx/.xlsm/.csv) juga bisa.</p><p class="msg">PDF dibaca berdasarkan posisi tulisan, jadi jika format dari aplikasi RKAS berubah hasilnya bisa meleset. Setelah impor, bandingkan total triwulan dengan dokumen asli.</p>
 <label class="dz" ondragover="event.preventDefault()" ondrop="event.preventDefault();onFile(event.dataTransfer.files[0])"><svg viewBox="0 0 24 24"><path d="${IC.up}"/></svg><b>Tarik file RKAS ke sini</b>atau klik untuk memilih (PDF, XLSX, XLSM, CSV)<input type="file" hidden accept=".pdf,.xlsx,.xlsm,.xls,.csv" onchange="onFile(this.files[0])"></label></div>`+sm};
 function applyImp(go2){const x=IMP;let tw=S.ctx.tw;
+if(x.type=='pdf'){const it=x.rows.filter(r=>r.kr),cocok=x.doc&&x.doc.slice(-4).every((v,k)=>v==x.twt[k]);
+if((!cocok||x.bad||diag2(it).length)&&!confirm('PERHATIAN: hasil baca belum cocok dengan angka di PDF RKAS.\n\nPilih Batal, lalu periksa rinciannya. Pilih OK hanya jika tetap ingin memakai data ini.'))return}
 if(x.type=='pdf'){const g=k=>{const e=document.getElementById('im_'+k);return e?e.value.trim():''};['nama','npsn','kec','kcp','ta','sumber'].forEach(k=>{if(g(k))S.profil[k]=g(k)});S.dana.t1=+g('t1')||0;S.dana.t2=+g('t2')||0;tw=+g('tw')||1;S.rkas=x.rows.map(r=>({kr:r.kr,kk:r.kk,u:r.u,sat:r.sat,hrg:r.hrg,vol:r.vol,tq:r.tq}));
 if(x.id.alamat)S.profil.alamat=x.id.alamat;S.ctx={tw:tw,pc:1,m1:(tw-1)*3+1,m2:tw*3}}
 else{S.rkas=x.rows;const mm=[];S.rkas.forEach(r=>r.vol.forEach((v,m)=>{if(v>0&&r.kr)mm.push(m+1)}));
