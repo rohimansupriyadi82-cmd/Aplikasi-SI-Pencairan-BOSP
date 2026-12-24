@@ -178,7 +178,7 @@ const alloc=(mv,rq)=>{let left=rq||0;const o=mv.map(v=>{const t=Math.min(v,left)
 const upr=s=>String(s||'').toUpperCase();
 const SQ=n=>"'"+n+"'";
 function pinMap(d){/* baris di lembar Pinbuk untuk tiap item penawaran */const m={};['Non Tunai','Tunai'].forEach(c=>pinRows(c).forEach((o,n)=>{m[o.i]={cara:c,row:12+n}}));return m}
-function pawRowMap(d){const m={};d.rows.forEach((x,i)=>m[i]=12+i);return m}
+const PAW1=10;function pawRowMap(d){const m={};barisRK(d).forEach((b,n)=>{if(b.i!=null)m[b.i]=PAW1+n});return m}
 
 
 /* ---------- KOP SEKOLAH ---------- */
@@ -217,49 +217,62 @@ function tbCells(G,r,ref,val){const c0=15,n=Math.round(val||0),a=Math.floor(n/1e
  G.set(r,c0+7,{f:`IF(${R(3)}=0,"",${gw(R(3))})`,r:e?tb(e)+' ':''});
  return{f:`IF(${N}=0,"Nol Rupiah",TRIM(${R(4)}&${R(5)}&${R(6)}&${R(7)})&" Rupiah")`,r:terb(n)}}
 
-/* ---------- LEMBAR PENAWARAN ---------- */
+/* ---------- LEMBAR PENAWARAN (sama dengan tabel di aplikasi) ---------- */
+let ALLTW=false;
+const seg=k=>String(k||'').split('.').filter(Boolean);
+const twTampil=d=>ALLTW?[1,2,3,4]:[d.tw];
+const diBawah=(x,g)=>!x.head&&(seg(x.kk).join('.')+'.').startsWith(g+'.');
+/* urutan baris: induk program (dari data RKAS), judul kegiatan, lalu belanja */
+function barisRK(d){const ada={},o=[];
+ const grup=(kk,u)=>{const g=seg(kk).join('.');ada[g]=1;o.push({g,kk,u,lv:Math.min(seg(kk).length,3)||3})};
+ d.rows.forEach((x,i)=>{if(!x.head){o.push({x,i});return}const s=seg(x.kk);
+  for(let l=1;l<s.length;l++){const g=s.slice(0,l).join('.');if(ada[g])continue;const r=S.rkas.find(r=>!r.kr&&seg(r.kk).join('.')==g);if(r)grup(r.kk,r.u)}
+  grup(x.kk,x.uraian)});
+ return o}
 function gPaw(d){
- const p=S.profil,cs=calc(d),mn=mths(d),W=[4.6,10.4,15.6,14.3,74.3,8.3,13,13,7.7,12.4,14,16.6,8.3,13,13,7.7,12.4,14,16.6,13.1,32];
- const G=new Grid({name:'Penawaran',c1:6,w:W,paper:'land',pgc:'pg-paw',hdr:[8,11],margins:{l:.2362,r:.2362,t:.5,b:.5},titleRows:'8:11'});
- const T=(o)=>Object.assign({},o);
- G.set(1,6,`RENCANA PENGGUNAAN DANA ${upr(p.sumber)} ${upr(per())} ${upr(pcn())}`,T({}));G.set(2,6,'TAHUN ANGGARAN '+p.ta,T({}));
+ const p=S.profil,cs=calc(d),B0=barisRK(d),tws=twTampil(d),nt=tws.length;
+ const W=[6,17,12,52,11,10,14,17,...tws.map(()=>nt>1?13:17),15,28],nc=W.length,c1=6,akhirK=c1+nc-1,cCara=c1+8+nt,cPen=cCara+1;
+ const G=new Grid({name:'Penawaran',c1,w:W,paper:'land',pgc:'pg-paw',hdr:[8,9],polos:1,margins:{l:.2362,r:.2362,t:.5,b:.5},titleRows:'8:9'});
+ G.set(1,6,`RENCANA PENGGUNAAN DANA ${upr(p.sumber)} ${upr(per())} ${upr(pcn())}`,{b:1,sz:11});G.set(2,6,'TAHUN ANGGARAN '+p.ta,{b:1,sz:11});
  [['Nama Sekolah',p.nama],['Kecamatan',p.kec],['Periode',periodeTxt()]].forEach(([a,b],i)=>{G.set(4+i,6,a);G.set(4+i,8,':',{al:'r'});G.set(4+i,9,b)});
- const first=12,n=d.rows.length,last=first+n-1;
- G.set(4,23,'Non Tunai :',{al:'r'});G.set(4,24,{f:`SUMIF($Y$${first}:$Y$${last},"Non Tunai",$X$${first}:$X$${last})`,r:cs.nt},{nf:'acc'});
- G.set(5,23,'Tunai :',{al:'r',bd:'b'});G.set(5,24,{f:`SUMIF($Y$${first}:$Y$${last},"Tunai",$X$${first}:$X$${last})`,r:cs.tn},{nf:'acc',bd:'b'});
- G.set(6,23,'Total :',{al:'r'});G.set(6,24,{f:'SUM(X4:X5)',r:cs.tot},{nf:'acc'});
- G.rh(7,8.25);G.rh(8,15.75);G.rh(11,14.25);
- const H=(r,c,v,b)=>G.set(r,c,v,{b:!!b,al:'c',wrap:true,bd:1});
- [['No',6],['NPSN',7],['Kode Rekening',8],['Kode Kegiatan',9],['Uraian',10]].forEach(([t,c])=>{H(8,c,t,1);G.fillBox(8,c,10,c,{bd:1});G.mg(8,c,10,c)});
- H(8,11,'PAGU ANGGARAN',1);G.fillBox(8,11,8,17,{bd:1});G.mg(8,11,8,17);
- H(8,18,'REALISASI BELANJA',1);G.fillBox(8,18,8,24,{bd:1});G.mg(8,18,8,24);
- H(9,11,'Volume');G.fillBox(9,11,9,14,{bd:1});G.mg(9,11,9,14);H(9,18,'Volume');G.fillBox(9,18,9,21,{bd:1});G.mg(9,18,9,21);
- [[15,'Satuan'],[16,'Harga Satuan'],[17,'Jumlah'],[22,'Satuan'],[23,'Harga Satuan'],[24,'Jumlah']].forEach(([c,t])=>{H(9,c,t);G.fillBox(9,c,10,c,{bd:1});G.mg(9,c,10,c)});
- H(8,25,'Cara Pembayaran');G.fillBox(8,25,10,25,{bd:1});G.mg(8,25,10,25);H(8,26,'Penerima');G.fillBox(8,26,10,26,{bd:1});G.mg(8,26,10,26);
- for(let k=0;k<3;k++){H(10,11+k,mn[k]||'');H(10,18+k,mn[k]||'')}H(10,14,'Qty');H(10,21,'Qty');
- for(let c=6;c<=26;c++)G.set(11,c,c-5,{al:'c',bd:1});
- /* isi */
- const rowOf={};d.rows.forEach((x,i)=>rowOf[i]=first+i);let no=0,hi=-1;const kids={};
- d.rows.forEach((x,i)=>{if(x.head){hi=i;kids[i]=[]}else if(hi>=0)kids[hi].push(i)});
- d.rows.forEach((x,i)=>{const r=first+i;no++;const fill=x.head?'D9D9D9':'FFFFFF',B={bd:1,fill};
-  G.set(r,6,no,B);G.set(r,7,+p.npsn||p.npsn,B);G.set(r,9,x.kk,B);G.set(r,10,x.uraian,Object.assign({wrap:true},B));
-  if(x.head){G.set(r,8,'',B);G.set(r,11,0,B);G.set(r,18,0,B);
-   const ks=kids[i]||[];const a=ks.length?rowOf[ks[0]]:r,b=ks.length?rowOf[ks[ks.length-1]]:r;
-   G.set(r,17,ks.length?{f:`SUM(Q${a}:Q${b})`,r:cs.o[i].pj}:0,Object.assign({nf:'acc'},B));
-   G.set(r,24,ks.length?{f:`SUM(X${a}:X${b})`,r:cs.o[i].rj}:0,Object.assign({nf:'acc'},B));
-   [12,13,14,15,16,19,20,21,22,23,25,26].forEach(c=>G.set(r,c,'',B))}
-  else{const mv=mvOf(d,x),rl=alloc(mv,x.rq);G.set(r,8,x.kr,B);
-   for(let k=0;k<3;k++){G.set(r,11+k,mv[k]!=null?mv[k]:'',B);G.set(r,18+k,mv[k]!=null&&x.rq>0?rl[k]:'',Object.assign({nf:'z'},B))}
-   G.set(r,14,x.qty,B);G.set(r,15,x.sat,B);G.set(r,16,x.hrg,Object.assign({nf:'acc'},B));G.set(r,17,{f:`N${r}*P${r}`,r:x.qty*x.hrg},Object.assign({nf:'acc'},B));
-   G.set(r,21,{f:`SUM(R${r}:T${r})`,r:x.rq||0},Object.assign({nf:'z'},B));G.set(r,22,x.rq>0?x.sat:'',B);G.set(r,23,x.rq>0?x.rh:'',Object.assign({nf:'acc'},B));
-   G.set(r,24,{f:`U${r}*W${r}`,r:(x.rq||0)*(x.rh||0)},Object.assign({nf:'acc'},B));G.set(r,25,x.cara||'',B);G.set(r,26,x.pen||'',B)}
-  const ln=lines(x.uraian,74.3);if(ln>1)G.rh(r,15*ln)});
+ const first=PAW1,last=first+Math.max(B0.length,1)-1,rng=c=>`$${CL(c)}$${first}:$${CL(c)}$${last}`,JM=CL(c1+7);
+ G.set(4,cCara,'Non Tunai :',{al:'r'});G.set(4,cPen,{f:`SUMIF(${rng(cCara)},"Non Tunai",${rng(c1+7)})`,r:cs.nt},{nf:'acc0'});
+ G.set(5,cCara,'Tunai :',{al:'r',bd:'b'});G.set(5,cPen,{f:`SUMIF(${rng(cCara)},"Tunai",${rng(c1+7)})`,r:cs.tn},{nf:'acc0',bd:'b'});
+ G.set(6,cCara,'Total :',{al:'r',b:1});G.set(6,cPen,{f:`SUM(${CL(cPen)}4:${CL(cPen)}5)`,r:cs.tot},{nf:'acc0',b:1});
+ G.rh(7,8.25);G.rh(8,18);G.rh(9,18);
+ const HS={b:1,al:'c',wrap:true,bd:1},tinggi=(c,t)=>{G.set(8,c,t,HS);G.fillBox(8,c,9,c,{bd:1});G.mg(8,c,9,c)};
+ ['No Urut','Kode Rekening','Kode Program','Uraian'].forEach((t,k)=>tinggi(c1+k,t));
+ G.set(8,c1+4,'Rincian Perhitungan',HS);G.fillBox(8,c1+4,8,c1+6,{bd:1});G.mg(8,c1+4,8,c1+6);
+ ['Volume','Satuan','Tarif Harga'].forEach((t,k)=>G.set(9,c1+4+k,t,HS));
+ tinggi(c1+7,'Jumlah');
+ G.set(8,c1+8,'Triwulan',HS);if(nt>1){G.fillBox(8,c1+8,8,c1+7+nt,{bd:1});G.mg(8,c1+8,8,c1+7+nt)}
+ tws.forEach((t,k)=>G.set(9,c1+8+k,t,HS));
+ tinggi(cCara,'Cara Bayar');tinggi(cPen,'Penerima');
+ const WARNA=['','FFD6D6','D6FFD6','FFFFE0'];
+ B0.forEach((b,n)=>{const r=first+n,fill=b.x?'FFFFFF':WARNA[b.lv],st=o=>Object.assign({bd:1,fill,va:'t',b:b.x?0:1},o||{});
+  G.set(r,c1,n+1,st({al:'c'}));
+  if(b.x){const x=b.x,j=cs.o[b.i].rj;
+   G.set(r,c1+1,x.kr,st());G.set(r,c1+2,x.kk,st());G.set(r,c1+3,x.uraian,st({wrap:true}));
+   G.set(r,c1+4,x.rq||0,st({al:'r'}));G.set(r,c1+5,x.sat,st());G.set(r,c1+6,x.rh||0,st({nf:'acc0'}));
+   G.set(r,c1+7,{f:`ROUND(${CL(c1+4)}${r}*${CL(c1+6)}${r},0)`,r:j},st({nf:'acc0'}));
+   tws.forEach((t,k)=>G.set(r,c1+8+k,t==d.tw?{f:`${JM}${r}`,r:j}:0,st({nf:'acc0'})));
+   G.set(r,cCara,x.cara||'',st());G.set(r,cPen,x.pen||'',st({wrap:true}));
+  }else{
+   const anak=[];B0.forEach((a,m)=>{if(a.x&&diBawah(a.x,b.g))anak.push([first+m,cs.o[a.i].rj])});
+   const jml=sum(anak.map(a=>a[1])),blok=[];anak.forEach(([y])=>{const z=blok[blok.length-1];if(z&&z[1]==y-1)z[1]=y;else blok.push([y,y])});
+   const rumus=kol=>{const a=blok.map(([u,v])=>u==v?kol+u:kol+u+':'+kol+v),o=[];for(let i=0;i<a.length;i+=200)o.push('SUM('+a.slice(i,i+200).join(',')+')');return o.join('+')};
+   G.set(r,c1+1,'',st());G.set(r,c1+2,b.kk,st());G.set(r,c1+3,b.u,st({wrap:true}));
+   [4,5,6].forEach(k=>G.set(r,c1+k,'',st()));
+   G.set(r,c1+7,anak.length?{f:rumus(JM),r:jml}:0,st({nf:'acc0'}));
+   tws.forEach((t,k)=>G.set(r,c1+8+k,t==d.tw&&anak.length?{f:rumus(CL(c1+8+k)),r:jml}:0,st({nf:'acc0'})));
+   G.set(r,cCara,'',st());G.set(r,cPen,'',st())}
+  const ln=Math.max(lines(b.x?b.x.uraian:b.u,52),b.x?lines(b.x.pen,28):1);if(ln>1)G.rh(r,13.5*ln)});
  /* tanda tangan */
  const s=last+3,SG=(r,c,t,o)=>G.set(r,c,t,Object.assign({},o||{}));
- SG(s,10,'Mengetahui',{ind:15});SG(s+1,10,'Kepala Sekolah,',{ind:15});SG(s+5,10,p.kepsek.nama,{ind:15,b:1,u:1});SG(s+6,10,'NIP. '+p.kepsek.nip,{ind:15});
- SG(s+1,22,'Penanggungjawab Kegiatan/Bendahara');SG(s+5,22,p.bendahara.nama,{b:1,u:1});SG(s+6,22,'NIP. '+p.bendahara.nip);
- [[s+1,22],[s+5,22],[s+6,22]].forEach(([r,c])=>G.mg(r,c,r,26));
- G.maxR=s+7;G.keep=[Math.max(last,1),s+7];G.area=`F1:Z${s+9}`;G.maxR=s+8;G.rowOf=rowOf;return G}
+ SG(s,c1+3,'Mengetahui',{ind:4});SG(s+1,c1+3,'Kepala Sekolah,',{ind:4});SG(s+5,c1+3,p.kepsek.nama,{ind:4,b:1,u:1});SG(s+6,c1+3,'NIP. '+p.kepsek.nip,{ind:4});
+ SG(s+1,cCara,'Penanggungjawab Kegiatan/Bendahara');SG(s+5,cCara,p.bendahara.nama,{b:1,u:1});SG(s+6,cCara,'NIP. '+p.bendahara.nip);
+ [s+1,s+5,s+6].forEach(r=>G.mg(r,cCara,r,akhirK));
+ G.maxR=s+8;G.keep=[Math.max(last,1),s+7];G.area=`F1:${CL(akhirK)}${s+9}`;return G}
 
 /* ---------- LEMBAR PINBUK ---------- */
 function gPin(d,cara){
@@ -276,7 +289,7 @@ function gPin(d,cara){
  const pm=pawRowMap(d),first=12,last=first+rows.length-1;
  rows.forEach((o,n)=>{const r=first+n,q=pn(o.x.pen),B={bd:1};
   G.set(r,6,n+1,B);G.set(r,7,+S.profil.npsn||S.profil.npsn,B);G.set(r,8,o.x.kr,B);G.set(r,9,o.x.kk,B);G.set(r,10,o.k,{bd:1,wrap:true});
-  G.set(r,11,{f:`${SQ('Penawaran')}!X${pm[o.i]}`,r:o.nom},{bd:1,nf:'acc'});
+  G.set(r,11,{f:`${SQ('Penawaran')}!M${pm[o.i]}`,r:o.nom},{bd:1,nf:'acc'});
   o.pj.forEach((v,j)=>G.set(r,12+j,v>0?v:'',{bd:1}));
   G.set(r,17,{f:`$K${r}-SUM($L${r}:$P${r})`,r:trf(o)},{bd:1,nf:'acc'});
   G.set(r,18,o.x.pen,{bd:1,al:'l',wrap:true});G.set(r,19,q.bank||'',B);G.set(r,20,q.rek||'',{bd:1,nf:'txt'});
@@ -399,7 +412,7 @@ async function exportXLSX(){const _c=cekRKAS(S.doc);if(_c&&(_c.beda.length||_c.s
     let acc=0,grp=0;for(let r=1;r<ka;r++){if(acc+H(r)>cap)acc=ttl;acc+=H(r)}for(let r=ka;r<=kb;r++)grp+=H(r);
     if(ka>1&&acc+grp>cap)ws.getRow(ka-1).addPageBreak()}
    G.merges.forEach(([r1,a,r2,b])=>ws.mergeCells(r1,a,r2,b));
-   gayaTabel(ws,G);
+   if(!G.polos)gayaTabel(ws,G);
    (G.kopImgs||[]).forEach(K=>{let x=K.xpx,ci=0;while(ci<G.w.length-1&&x>Math.round(G.w[ci]*7+5)){x-=Math.round(G.w[ci]*7+5);ci++}
     const id=wb.addImage({base64:K.src.split(',')[1],extension:/png/.test(K.src.slice(0,20))?'png':'jpeg'});
     ws.addImage(id,{tl:{col:G.c1-1+ci+x/Math.round(G.w[ci]*7+5),row:0.02+(K.ypx||0)/K.rowpx},ext:{width:K.wpx,height:K.hpx}})});
@@ -559,23 +572,18 @@ return bkBanner()+`<div class="hero"><svg class="ring" viewBox="0 0 120 120"><ci
 <div class="card"><h3>Dokumen tersimpan</h3>${ks.length?`<table style="margin-top:10px"><tr><th>Periode</th><th>Bulan</th><th>Realisasi</th><th></th></tr>${ks.sort().map(k=>{const x=S.saved[k];return`<tr><td>Triwulan ${x.tw} – Pencairan Ke-${x.pc}</td><td>${x.m1==x.m2?BLN[x.m1-1]:BLN[x.m1-1]+' s.d '+BLN[x.m2-1]}</td><td class="n">Rp ${rp(calc(x).tot)}</td><td><button class="sec" onclick="openSaved('${k}')">Buka</button> <button class="del" onclick="delSaved('${k}')">Hapus</button></td></tr>`}).join('')}</table>`:'<p class="msg">Belum ada dokumen. Impor RKAS triwulan (PDF), lalu buat penawaran.</p>'}</div>`+NOTE()};
 function openSaved(k){S.doc=JSON.parse(JSON.stringify(S.saved[k]));S.ctx={tw:S.doc.tw,pc:S.doc.pc,m1:S.doc.m1,m2:S.doc.m2};save();go('penawaran')}
 function delSaved(k){if(confirm('Hapus dokumen tersimpan ini?')){delete S.saved[k];S.bkDirty=1;save();draw()}}
-/* ---------- tabel penawaran bergaya RKAS (hanya tampilan layar) ---------- */
-const seg=k=>String(k||'').split('.').filter(Boolean);
-function tabelRK(d){let n=0;const ada={},pen='<option value="">– pilih –</option>';
-const grup=(kk,u)=>{const g=seg(kk).join('.'),lv=Math.min(seg(kk).length,3)||3;ada[g]=1;
-return`<tr class="l${lv}"><td class="c">${++n}.</td><td></td><td>${esc(kk)}</td><td>${esc(u)}</td><td></td><td></td><td></td><td class="n" data-g="${g}"></td>${[1,2,3,4].map(t=>`<td class="n" data-g="${t==d.tw?g:'-'}">0</td>`).join('')}<td></td><td></td></tr>`};
-const baris=d.rows.map((x,i)=>{if(x.head){const s=seg(x.kk);let h='';
-for(let l=1;l<s.length;l++){const g=s.slice(0,l).join('.');if(ada[g])continue;const r=S.rkas.find(r=>!r.kr&&seg(r.kk).join('.')==g);if(r)h+=grup(r.kk,r.u)}
-return h+grup(x.kk,x.uraian)}
-return`<tr><td class="c">${++n}.</td><td>${esc(x.kr)}</td><td>${esc(x.kk)}</td><td>${esc(x.uraian)}</td>
+/* ---------- tabel penawaran bergaya RKAS (layar) ---------- */
+function tabelRK(d){const pen='<option value="">– pilih –</option>',tws=twTampil(d);
+const baris=barisRK(d).map((b,n)=>{if(!b.x)return`<tr class="l${b.lv}"><td class="c">${n+1}.</td><td></td><td>${esc(b.kk)}</td><td>${esc(b.u)}</td><td></td><td></td><td></td><td class="n" data-g="${b.g}"></td>${tws.map(t=>`<td class="n" data-g="${t==d.tw?b.g:'-'}">0</td>`).join('')}<td></td><td></td></tr>`;
+const x=b.x,i=b.i;return`<tr><td class="c">${n+1}.</td><td>${esc(x.kr)}</td><td>${esc(x.kk)}</td><td>${esc(x.uraian)}</td>
 <td><input id="rq${i}" type="number" min="0" value="${x.rq}" title="Maksimal ${rp(x.qty)}" onchange="E(${i},'rq',Math.max(0,+this.value||0))"></td><td>${esc(x.sat)}</td>
 <td><input id="rh${i}" type="number" min="0" value="${x.rh}" title="Maksimal ${rp(x.hrg)}" onchange="E(${i},'rh',Math.max(0,+this.value||0))"></td><td class="n" id="rj${i}"></td>
-${[1,2,3,4].map(t=>`<td class="n"${t==d.tw?` id="tw${i}"`:''}>0</td>`).join('')}
+${tws.map(t=>`<td class="n"${t==d.tw?` id="tw${i}"`:''}>0</td>`).join('')}
 <td><select id="cr${i}" onchange="E(${i},'cara',this.value)"><option ${x.cara=='Non Tunai'?'selected':''}>Non Tunai</option><option ${x.cara=='Tunai'?'selected':''}>Tunai</option></select></td>
 <td><select id="pn${i}" onchange="E(${i},'pen',this.value)">${pen+S.penerima.map(q=>`<option ${q.nama==x.pen?'selected':''} value="${esc(q.nama)}">${esc(q.nama)}</option>`).join('')}</select></td></tr>`}).join('');
-return`<div class="tw rk"><table><thead><tr><th rowspan="2">No.<br>Urut</th><th rowspan="2">Kode<br>Rekening</th><th rowspan="2">Kode<br>Program</th><th rowspan="2">Uraian</th><th colspan="3">Rincian Perhitungan</th><th rowspan="2">Jumlah</th><th colspan="4">Triwulan</th><th rowspan="2">Cara Bayar</th><th rowspan="2">Penerima</th></tr>
-<tr><th>Volume</th><th>Satuan</th><th>Tarif Harga</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>${baris}</tbody></table></div>`}
-document.head.insertAdjacentHTML('beforeend','<style>.rk table{font:13px Arial,sans-serif;color:#000}.rk th,.rk table td{border:1px solid #222!important}.rk th{background:#fff!important;color:#000!important;position:static}.rk tbody tr td{background:#fff!important}.rk tbody tr.l1 td{background:#ffd6d6!important}.rk tbody tr.l2 td{background:#d6ffd6!important}.rk tbody tr.l3 td{background:#ffffe0!important}.rk tr.l1 td,.rk tr.l2 td,.rk tr.l3 td{font-weight:700}.rk td.c{text-align:center}.rk td:nth-child(4){min-width:220px}.rk td:nth-child(13) select{min-width:125px}.rk td:nth-child(14) select{min-width:150px}</style>');
+return`<div class="noprint" style="margin:8px 0"><button class="sec" onclick="ALLTW=!ALLTW;draw()">${ALLTW?'Tampilkan Triwulan '+d.tw+' saja':'Lihat semua triwulan'}</button></div><div class="tw rk"><table><thead><tr><th rowspan="2">No.<br>Urut</th><th rowspan="2">Kode<br>Rekening</th><th rowspan="2">Kode<br>Program</th><th rowspan="2">Uraian</th><th colspan="3">Rincian Perhitungan</th><th rowspan="2">Jumlah</th><th colspan="${tws.length}">Triwulan</th><th rowspan="2">Cara Bayar</th><th rowspan="2">Penerima</th></tr>
+<tr><th>Volume</th><th>Satuan</th><th>Tarif Harga</th>${tws.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${baris}</tbody></table></div>`}
+document.head.insertAdjacentHTML('beforeend','<style>.rk table{font:13px Arial,sans-serif;color:#000}.rk th,.rk table td{border:1px solid #222!important}.rk th{background:#fff!important;color:#000!important;position:static}.rk tbody tr td{background:#fff!important}.rk tbody tr.l1 td{background:#ffd6d6!important}.rk tbody tr.l2 td{background:#d6ffd6!important}.rk tbody tr.l3 td{background:#ffffe0!important}.rk tr.l1 td,.rk tr.l2 td,.rk tr.l3 td{font-weight:700}.rk td.c{text-align:center}.rk td:nth-child(4){min-width:220px}.rk select[id^=cr]{min-width:125px}.rk select[id^=pn]{min-width:150px}</style>');
 V.penawaran=()=>{const d=S.doc,p=S.profil;let h=head('Penawaran',`<button class="sec" onclick="doGen()">${d?'Buat ulang dari RKAS':'Buat dari RKAS'}</button>`)+ctxBar();
 if(!d)return h+`<div class="msg">Atur periode di atas, lalu tekan <b>Buat dari RKAS</b>. Item belanja yang punya volume pada bulan terpilih akan otomatis masuk.</div>`;
 if(d.tw!=S.ctx.tw||d.pc!=S.ctx.pc||d.m1!=S.ctx.m1||d.m2!=S.ctx.m2)h+=`<div class="msg">Periode di atas berbeda dengan dokumen yang sedang dibuka (Triwulan ${d.tw}, Pencairan Ke-${d.pc}, ${BLN[d.m1-1]}–${BLN[d.m2-1]}). Tekan “Buat ulang dari RKAS” untuk memakai periode baru.</div>`;
