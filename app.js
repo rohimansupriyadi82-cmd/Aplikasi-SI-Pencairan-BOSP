@@ -370,7 +370,7 @@ function gayaTabel(ws,G){
    st.border=b;sel.style=st}
   r=akhir}
 }
-async function exportXLSX(){const _k=kodeInfo();if((_k||noSurat().includes('....'))&&!confirm((_k?_k.msg:'Kode sekolah belum terisi, nomor surat masih “....”.')+'\n\nTetap lanjutkan ekspor?'))return;
+async function exportXLSX(){const _c=cekRKAS(S.doc);if(_c&&(_c.beda.length||_c.sisa<-.5)&&!confirm('PERHATIAN: penawaran ini tidak cocok dengan RKAS aktif. Tetap ekspor?'))return;const _k=kodeInfo();if((_k||noSurat().includes('....'))&&!confirm((_k?_k.msg:'Kode sekolah belum terisi, nomor surat masih “....”.')+'\n\nTetap lanjutkan ekspor?'))return;
  if(!S.doc){toast('Buat penawaran dulu');return}
  if(typeof ExcelJS=='undefined'){toast('Pustaka Excel belum termuat');return}
  try{
@@ -525,7 +525,18 @@ $('#nav').innerHTML=`<div class="brand"><span class="logo">${ico('coin').replace
 <div class="sc"><b>${esc(S.profil.nama)}</b>NPSN ${esc(S.profil.npsn)}<br><em>TA ${esc(S.profil.ta)}</em> <em style="background:#ffffff22;color:#fff">${esc(S.profil.sumber)}</em></div>`;
 $('#main').innerHTML=(V[page]||V.beranda)();window.scrollTo(0,0);if(S.doc&&page=='penawaran')refresh();fitPv()}
 window.onhashchange=()=>{page=location.hash.slice(1)||'beranda';draw()};
-const ctxBar=()=>{const c=S.ctx;return`<div class="ctx noprint"><label>Sumber dana<b>${esc(S.profil.sumber)}</b></label><label>Triwulan<select onchange="setC('tw',+this.value)">${[1,2,3,4].map(n=>`<option ${n==c.tw?'selected':''} value="${n}">Triwulan ${n}</option>`).join('')}</select></label>
+/* cocokkan penawaran dengan RKAS yang sedang aktif (awal / pergeseran / perubahan) */
+function cekRKAS(d){if(!d||!S.rkas.some(r=>r.kr&&r.tq))return null;
+const k=x=>[x.kk,x.kr,x.uraian,x.hrg].join('|'),ada={};let rkas=0,cair=0;const beda=[];
+S.rkas.forEach(r=>{if(!r.kr||!r.tq)return;const q=r.tq[d.tw-1],i=k({kk:r.kk,kr:r.kr,uraian:r.u,hrg:r.hrg});ada[i]=(ada[i]||0)+q;rkas+=Math.round(q*r.hrg)});
+const lain=Object.values(S.saved).filter(x=>x.tw==d.tw&&x.pc!=d.pc);
+[...lain,d].forEach(x=>x.rows.forEach(y=>{if(y.head||!(+y.rq>0))return;cair+=Math.round(y.rq*y.rh);const i=k(y),a=ada[i]||0;
+if(y.rq>a+1e-6)beda.push((y.uraian||y.kr)+' (Ke-'+x.pc+(i in ada?': volume melebihi RKAS':': tidak ada di RKAS aktif atau harganya berubah')+')');ada[i]=Math.max(0,a-y.rq)}));
+return{rkas,cair,sisa:rkas-cair,beda}}
+function infoRKAS(){const d=S.doc,c=cekRKAS(d);if(!c)return'';const salah=c.beda.length||c.sisa<-.5;
+return`<div class="msg noprint ${salah?'e':'k'}"><b>Triwulan ${d.tw}</b> — RKAS aktif: Rp ${rp(c.rkas)} • Dicairkan (semua pencairan): Rp ${rp(c.cair)} • ${c.sisa<-.5?'Lebih: Rp '+rp(-c.sisa):'Sisa: Rp '+rp(c.sisa)}${salah?`<br>Tidak cocok dengan RKAS aktif:<br>${c.beda.slice(0,8).map(esc).join('<br>')}${c.beda.length>8?'<br>… dan '+(c.beda.length-8)+' lainnya':''}<br>Jika dana BELUM dicairkan, buat ulang. Jika SUDAH dicairkan, jangan diubah, cocokkan dengan BKU. <button class="sec" onclick="buatUlang()">Buat ulang dari RKAS aktif</button>`:''}</div>`}
+function buatUlang(){if(confirm('Penawaran Triwulan '+S.ctx.tw+' Ke-'+S.ctx.pc+' diisi ulang dari RKAS aktif. Cara bayar, penerima, dan pajak perlu dicek lagi. Lanjutkan?')){gen();draw()}}
+const ctxBar=()=>{const c=S.ctx;return infoRKAS()+`<div class="ctx noprint"><label>Sumber dana<b>${esc(S.profil.sumber)}</b></label><label>Triwulan<select onchange="setC('tw',+this.value)">${[1,2,3,4].map(n=>`<option ${n==c.tw?'selected':''} value="${n}">Triwulan ${n}</option>`).join('')}</select></label>
 <label>Pencairan<select onchange="setC('pc',+this.value)">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n==c.pc?'selected':''} value="${n}">Ke-${n}</option>`).join('')}</select></label>
 <label>Bulan<select onchange="setC('m1',+this.value)">${BLN.map((b,i)=>`<option ${i+1==c.m1?'selected':''} value="${i+1}">${b}</option>`).join('')}</select> s.d <select onchange="setC('m2',+this.value)">${BLN.map((b,i)=>`<option ${i+1==c.m2?'selected':''} value="${i+1}">${b}</option>`).join('')}</select></label>
 <label style="margin-left:auto">Sisa dana <b>Rp ${rp(avail())}</b></label></div>`};
