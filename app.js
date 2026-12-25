@@ -65,7 +65,7 @@ function noSurat(auto){const p=S.profil,d=S.doc;if(!auto&&d&&d.nosurat)return d.
 function setKS(k,v){const ks=KS(),n=S.profil.npsn;(ks[n]=ks[n]||{})[k]=String(v).trim();save();go('profil')}
 /* ---------- SINKRON KODE SEKOLAH DARI GOOGLE SHEET (Apps Script Code.gs) ---------- */
 const GT={busy:0,done:{}};
-const GAS_URL='https://script.google.com/macros/s/AKfycbwFTOFaqaQA9nkjo-sZJEQVYCvC2AWIIIF7FiknsDn7UbeODWod4_bweQkUZw81KbAECA/exec';
+const GAS_URL='https://script.google.com/macros/s/AKfycbwpUOFX-i5bgy8EMCuLMgieqrlTbgq2dbwV7V8mA13066Z1nWxiWYg5a_8JGkPSjBEw8w/exec';
 const GAS=()=>{const g=S.gas||(S.gas={url:'',key:''});if(!g.url&&!g._u){g.url=GAS_URL;g._u=1}return g};
 function gasCall(q){const g=GAS();if(!g.url)return Promise.reject(new Error('URL belum diisi'));
  if(!gasUrlOk(g.url))return Promise.reject(new Error('URL Web App tidak valid'));
