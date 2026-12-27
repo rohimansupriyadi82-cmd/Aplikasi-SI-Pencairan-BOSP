@@ -35,11 +35,12 @@ window.hnSel=(i,d)=>{const n=dipilih()[i].key,A=H().abs[lk()]=H().abs[lk()]||{},
 window.hnSemua=isi=>{const A=H().abs[lk()]={};if(isi){if(!confirm('Tandai semua hari kerja bulan ini HADIR untuk semua nama? Pastikan sesuai kehadiran sebenarnya.'))return;const n=new Date(thn(),bulan+1,0).getDate();dipilih().forEach(r=>{const a=A[r.key]={};for(let d=1;d<=n;d++)if(!kelas(d))a[d]='H'})}tulis()};
 window.hnBuka=()=>{tw=S.ctx.tw;bulan=(tw-1)*3;go('honor')};
 
+const nipT=o=>{const v=String(o.nip||'').trim();return/[1-9]/.test(v)?'<br>NIP. '+esc(v):''};
 const judul=t=>'<h4>'+t+'</h4><h2>'+esc(S.profil.nama)+'</h2>';
 function terima(){
  const pj=N(H().pajak);let J=0,P=0;
  const tr=dipilih().map((r,i)=>{const j=r.j,p=Math.round(j*pj/100);J+=j;P+=p;return'<tr><td class="c">'+(i+1)+'</td><td><b>'+esc(r.nama||'................')+'</b><br><i>'+esc(r.jb)+'</i></td><td class="c">1 Org x '+r.vol+' '+esc(r.un)+' x Rp '+rp(r.sat)+'</td><td class="r">'+rp(j)+'</td><td class="r">'+rp(p)+'</td><td class="r"><b>'+rp(j-p)+'</b></td><td class="c">'+esc(r.bank)+'<br>'+esc(r.rek)+'</td><td>'+(i+1)+'. ............</td></tr>'}).join('');
- const nm=o=>'<br><br><br><br><u>'+esc(o.nama)+'</u>';
+ const nm=o=>'<br><br><br><br><u>'+esc(o.nama)+'</u>'+nipT(o);
  return'<div class="paper hn pg-hn">'+judul('TANDA TERIMA HONORARIUM PENDIDIK DAN TENAGA KEPENDIDIKAN')+'<div class="sub">TRIWULAN '+tw+' ( '+BLN[(tw-1)*3].toUpperCase()+' - '+BLN[tw*3-1].toUpperCase()+' )</div><div class="ul">TAHUN ANGGARAN '+thn()+'</div><table class="t"><tr><th>NO</th><th>NAMA PENERIMA / JABATAN</th><th>JUMLAH SATUAN (RP)</th><th>JUMLAH (RP)</th><th>PAJAK</th><th>DITERIMA</th><th>KETERANGAN</th><th>TTD</th></tr>'+tr+'<tr><td colspan="3" class="c"><b>TOTAL KESELURUHAN</b></td><td class="r"><b>'+rp(J)+'</b></td><td class="r"><b>'+rp(P)+'</b></td><td class="r"><b>'+rp(J-P)+'</b></td><td colspan="2"></td></tr></table><p><b>Terbilang:</b> <i>'+terb(J-P)+'</i></p><div class="sig"><div>Setuju dibayar,<br><b>Kepala Sekolah</b>'+nm(S.profil.kepsek)+'</div><div><i>Lunas dibayar, Tanggal: ...</i><br><b><i>Bendahara</i></b>'+nm(S.profil.bendahara)+'</div></div></div>';
 }
 function absen(){
@@ -47,7 +48,7 @@ function absen(){
  const tr=dipilih().map((r,i)=>{const a=A[r.key]||{},k={H:0,S:0,I:0,A:0};
   const sel=hari.map(d=>{const c=kelas(d),v=c?'':a[d]||'';if(k[v]!==undefined)k[v]++;return'<td class="c '+c+'"'+(c?'':' onclick="hnSel('+i+','+d+')"')+'>'+(v=='H'?'✓':esc(v))+'</td>'}).join('');
   return'<tr><td class="c"><b>'+(i+1)+'</b></td><td class="nm"><b>'+esc(r.nama||'................')+'</b><br><i>'+esc(r.jb)+'</i></td>'+sel+'<td class="c">'+k.H+'</td><td class="c">'+k.S+'</td><td class="c">'+k.I+'</td><td class="c">'+k.A+'</td><td class="c"><b>'+(wd?Math.round(k.H/wd*100):0)+'%</b></td></tr>'}).join('');
- return'<div class="paper hn pg-hn">'+judul('DAFTAR HADIR HARIAN PENDIDIK DAN TENAGA KEPENDIDIKAN')+'<div class="c">NPSN: '+esc(S.profil.npsn)+'</div><div class="ul">BULAN '+BLN[bulan].toUpperCase()+' '+y+'</div><table class="t abs"><tr><th rowspan="2">NO</th><th rowspan="2">NAMA LENGKAP</th><th colspan="'+n+'">TANGGAL</th><th colspan="5">REKAP</th></tr><tr>'+hari.map(d=>'<th class="'+kelas(d)+'" onclick="hnLibur('+d+')">'+d+'</th>').join('')+'<th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr>'+tr+'</table><p class="noprint">Klik sel: ✓ Hadir, lalu S Sakit, I Izin, A Alpa, kosong. Klik angka tanggal untuk menandai libur. Hari kerja efektif: <b>'+wd+'</b> hari.</p><div class="ttd">'+esc(H().tempat||'................')+', '+n+' '+BLN[bulan]+' '+y+'<br>Mengetahui,<br><b>Kepala Sekolah</b><br><br><br><br><u><b>'+esc(S.profil.kepsek.nama)+'</b></u></div></div>';
+ return'<div class="paper hn pg-hn">'+judul('DAFTAR HADIR HARIAN PENDIDIK DAN TENAGA KEPENDIDIKAN')+'<div class="c">NPSN: '+esc(S.profil.npsn)+'</div><div class="ul">BULAN '+BLN[bulan].toUpperCase()+' '+y+'</div><table class="t abs"><tr><th rowspan="2">NO</th><th rowspan="2">NAMA LENGKAP</th><th colspan="'+n+'">TANGGAL</th><th colspan="5">REKAP</th></tr><tr>'+hari.map(d=>'<th class="'+kelas(d)+'" onclick="hnLibur('+d+')">'+d+'</th>').join('')+'<th>H</th><th>S</th><th>I</th><th>A</th><th>%</th></tr>'+tr+'</table><p class="noprint">Klik sel: ✓ Hadir, lalu S Sakit, I Izin, A Alpa, kosong. Klik angka tanggal untuk menandai libur. Hari kerja efektif: <b>'+wd+'</b> hari.</p><div class="ttd">'+esc(H().tempat||'................')+', '+n+' '+BLN[bulan]+' '+y+'<br>Mengetahui,<br><b>Kepala Sekolah</b><br><br><br><br><u><b>'+esc(S.profil.kepsek.nama)+'</b></u>'+nipT(S.profil.kepsek)+'</div></div>';
 }
 V.honor=()=>{
  if(!tw)tw=S.ctx.tw;if(bulan===null)bulan=(tw-1)*3;
@@ -67,7 +68,7 @@ V.honor=()=>{
 document.head.insertAdjacentHTML('beforeend','<style>.paper.hn h4{text-align:center;font-size:15px;margin:0}.paper.hn h2{text-align:center;font:700 30px Arial;margin:2px 0}.hn .c{text-align:center}.hn .r{text-align:right;white-space:nowrap}.hn .sub{text-align:center;font:italic 700 14px Arial}.hn .ul{display:table;margin:4px auto 16px;border-bottom:2px solid #000;font:italic 700 13px Arial;padding:0 30px 3px}.paper.hn table.t th,.paper.hn table.t td{border:1px solid #000;padding:4px 6px}.paper.hn table.t.abs td{height:46px;padding:0;min-width:20px}.paper.hn table.t.abs td.nm{padding:4px 6px;white-space:nowrap}.paper.hn table.t.abs th{font-size:11px;padding:3px 1px;cursor:pointer}.paper.hn table.t .lib{background:#f9a4a4}.paper.hn table.t .sat6{background:#dfe6ef}.abs td[onclick]{cursor:pointer}.hn .sig{display:flex;justify-content:space-between;margin:30px 80px;font-size:14px;text-align:center}.hn .ttd{margin:24px 80px 0 auto;width:260px;text-align:center;font-size:14px}@page hn{size:330mm 215mm;margin:10mm}@media print{.pg-hn{page:hn;print-color-adjust:exact;-webkit-print-color-adjust:exact}.pg-hn tr{break-inside:avoid}}</style>');
 ['impor','rkas','penawaran'].forEach(v=>{const asli=V[v];V[v]=()=>asli()+(S.rkas.length?'<div class="card noprint"><h3>Cetak honor dan absensi</h3><p>Tanda terima honor per triwulan dan daftar hadir tiap bulan.</p><button onclick="hnBuka()">Buka menu cetak</button></div>':'')});
 const impor=applyImp;
-applyImp=function(a){const x=IMP,isi={};['kepsek','bendahara'].forEach(k=>{const e=document.getElementById('hn_'+k);isi[k]=e?e.value.trim():''});impor(a);if(IMP!==x){if(x.type=='pdf')pakaiTtd(x.ttd,isi);tw=null;bulan=null;draw()}};
+applyImp=function(a){const x=IMP,isi={};['kepsek','bendahara'].forEach(k=>{const e=document.getElementById('hn_'+k);isi[k]=e?e.value.trim():'';const q=document.getElementById('hn_nip_'+k);isi['nip_'+k]=q?q.value.trim():null});impor(a);if(IMP!==x){if(x.type=='pdf')pakaiTtd(x.ttd,isi);tw=null;bulan=null;draw()}};
 /* Nama Kepala Sekolah & Bendahara dari blok tanda tangan PDF RKAS */
 async function bacaTtd(buf){
  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
@@ -82,16 +83,16 @@ async function bacaTtd(buf){
   [['kepsek',/kepala\s+sekolah/i],['bendahara',/bendahara/i]].forEach(([k,re])=>{
    for(let i=0;i<L.length&&!hasil[k];i++){const lab=L[i].s.find(g=>jabatan.test(g.t)&&re.test(g.t));if(!lab)continue;
     /* tulisan di bawah jabatan pada kolom yang sama; NIP boleh tidak ada */
-    const bawah=[];for(let j=i+1;j<L.length&&L[i].y-L[j].y<170;j++){const g=L[j].s.filter(g=>Math.abs(tengah(g)-tengah(lab))<120).sort((a,b)=>Math.abs(tengah(a)-tengah(lab))-Math.abs(tengah(b)-tengah(lab)))[0];if(g)bawah.push(g.t)}
+    const bawah=[];for(let j=i+1;j<L.length&&L[i].y-L[j].y<170;j++){const t=L[j].s.filter(g=>Math.abs(tengah(g)-tengah(lab))<120).map(g=>g.t).join(' ').trim();if(t)bawah.push(t)}
     const n=bawah.findIndex(t=>/[A-Za-z]{3}/.test(t)&&!/^NIP\b|:|halaman|kertas kerja/i.test(t)&&!jabatan.test(t));if(n<0)continue;
-    const nip=bawah.slice(n+1).find(t=>/^NIP\b/i.test(t));
-    hasil[k]={nama:bawah[n].replace(/^[\s(_]+|[\s)_]+$/g,''),nip:nip?nip.replace(/^NIP\.?\s*:?\s*/i,''):''}}});
+    const nip=bawah.slice(n+1,n+4).find(t=>/^NIP\b/i.test(t)||/^[\d .\-]{8,}$/.test(t));
+    hasil[k]={nama:bawah[n].replace(/^[\s(_]+|[\s)_]+$/g,''),nip:nip?nip.replace(/^NIP[\s.:]*/i,'').trim():''}}});
   if(hasil.kepsek||hasil.bendahara)return hasil}
  return null}
 const urai=parsePDF;
 parsePDF=async function(buf){const salin=buf.slice(0),x=await urai(buf);try{x.ttd=await bacaTtd(salin)}catch(e){console.warn(e)}return x};
 const lihat=V.impor;
-V.impor=()=>{let h=lihat();const x=IMP;if(x&&x.type=='pdf'){const t=x.ttd||{},f=(k,l)=>'<label>'+l+(t[k]?' (dari PDF)':' (tidak terbaca, periksa)')+'<input id="hn_'+k+'" value="'+esc(t[k]?t[k].nama:S.profil[k].nama)+'"></label>';
+V.impor=()=>{let h=lihat();const x=IMP;if(x&&x.type=='pdf'){const t=x.ttd||{},f=(k,l)=>'<label>'+l+(t[k]?' (dari PDF)':' (tidak terbaca, periksa)')+'<input id="hn_'+k+'" value="'+esc(t[k]?t[k].nama:S.profil[k].nama)+'"></label><label>NIP '+l+'<input id="hn_nip_'+k+'" value="'+esc(t[k]?t[k].nip:/[1-9]/.test(S.profil[k].nip||'')?S.profil[k].nip:'')+'"></label>';
   const kartu='<h3 style="margin:16px 0 8px">Penanda tangan</h3><div class="frm">'+f('kepsek','Kepala Sekolah')+f('bendahara','Bendahara')+'</div>';
   h=h.replace('Nama kepala sekolah dan bendahara tidak diubah (silakan cek di Profil &amp; Data).','Periksa juga nama Kepala Sekolah dan Bendahara.').replace('<p class="msg">RKAS lama diganti.',kartu+'<p class="msg">RKAS lama diganti.')}
  return h};
@@ -99,7 +100,7 @@ function pakaiTtd(t,isi){
  [['kepsek','Kepala Sekolah'],['bendahara','Bendahara']].forEach(([k,jab])=>{
   const o=S.profil[k]=Object.assign({},S.profil[k]),nama=isi[k],baca=t&&t[k];if(!nama)return;
   if(norm_(nama)!=norm_(o.nama)){o.ktp='';o.sk='';o.nip=''} /* orang berbeda: data lama tidak dipakai */
-  o.nama=nama;if(baca&&baca.nip)o.nip=baca.nip;
+  o.nama=nama;if(baca&&baca.nip)o.nip=baca.nip;if(isi['nip_'+k]!=null)o.nip=isi['nip_'+k];
   if(!S.penerima.some(q=>norm_(q.nama)==norm_(nama))){const c=S.penerima.find(q=>q.jabatan==jab&&/^NAMA /.test(q.nama));
    if(c)Object.assign(c,{nama,nip:o.nip,rek:'',bank:''});else S.penerima.push({nama,jabatan:jab,nip:o.nip,rek:'',bank:'',npwp:''})}});
  save()}
@@ -108,16 +109,17 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 window.addEventListener('storage',e=>{if(e.key!='bosp_app_v1'||!e.newValue)return;try{S=jsonSafe(e.newValue);norm();sanitize();draw()}catch(x){console.warn(x)}});
 /* isi penanda tangan langsung dari menu Honor, tanpa mengimpor ulang RKAS */
 function kartuTtd(){
- const f=(k,l)=>{const n=S.profil[k].nama||'';return'<label>'+l+'<input value="'+esc(/^NAMA /.test(n)?'':n)+'" placeholder="Ketik nama lengkap dan gelar" onchange="hnTtd(\''+k+'\',this.value)"></label>'};
+ const f=(k,l)=>{const n=S.profil[k].nama||'';return'<label>'+l+'<input value="'+esc(/^NAMA /.test(n)?'':n)+'" placeholder="Ketik nama lengkap dan gelar" onchange="hnTtd(\''+k+'\',this.value)"></label><label>NIP '+l+'<input value="'+esc(/[1-9]/.test(S.profil[k].nip||'')?S.profil[k].nip:'')+'" placeholder="Kosongkan bila tidak punya" onchange="hnNip(\''+k+'\',this.value)"></label>'};
  const contoh=['kepsek','bendahara'].some(k=>/^NAMA /.test(S.profil[k].nama||''));
  return'<div class="card noprint"><h3>Penanda tangan</h3>'+(contoh?'<div class="msg e">Nama masih data contoh. Pilih PDF RKAS atau ketik namanya.</div>':'')+'<div class="frm">'+f('kepsek','Kepala Sekolah')+f('bendahara','Bendahara')+'</div><p><label>Ambil nama dari PDF RKAS (data lain tidak berubah): <input type="file" accept=".pdf" onchange="hnPdf(this.files[0])"></label></p></div>'}
 window.hnTtd=(k,v)=>{pakaiTtd(null,{[k]:v.trim().slice(0,150)});S.bkDirty=1;tulis()};
+window.hnNip=(k,v)=>{S.profil[k]=Object.assign({},S.profil[k],{nip:v.trim().slice(0,40)});S.bkDirty=1;tulis()};
 window.hnPdf=async f=>{if(!f)return;try{
   pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.js';
   const t=await bacaTtd(await f.arrayBuffer());
   if(!t){toast('Nama tidak terbaca dari PDF ini. Ketik namanya di kolom.');return}
   pakaiTtd(t,{kepsek:t.kepsek?t.kepsek.nama:'',bendahara:t.bendahara?t.bendahara.nama:''});S.bkDirty=1;tulis();
-  toast(t.kepsek&&t.bendahara?'Nama Kepala Sekolah dan Bendahara terisi':'Hanya satu nama terbaca. Lengkapi yang lain.')
+  toast(t.kepsek&&t.bendahara?(t.kepsek.nip&&t.bendahara.nip?'Nama dan NIP terisi':'Nama terisi, ada NIP yang tidak terbaca. Periksa.'):'Hanya satu nama terbaca. Lengkapi yang lain.')
  }catch(e){console.warn(e);toast('PDF tidak bisa dibaca. Ketik namanya di kolom.')}};
 const gambar=draw;
 draw=function(){gambar();const s=$('#nav .sc');if(s)s.insertAdjacentHTML('beforebegin','<div class="gl">CETAK</div><div class="nv'+(page=='honor'?' on':'')+'" onclick="go(\'honor\')"><span class="ic">'+ico('doc')+'</span><span class="t">Honor &amp; Absensi</span></div>')};
