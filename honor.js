@@ -71,19 +71,21 @@ applyImp=function(a){const x=IMP,isi={};['kepsek','bendahara'].forEach(k=>{const
 /* Nama Kepala Sekolah & Bendahara dari blok tanda tangan PDF RKAS */
 async function bacaTtd(buf){
  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
- for(let p=pdf.numPages;p>0;p--){
+ for(let p=pdf.numPages;p>0&&p>pdf.numPages-2;p--){ /* tanda tangan ada di halaman akhir */
   const tc=await(await pdf.getPage(p)).getTextContent();
   const W=tc.items.filter(i=>i.str.trim()).map(i=>({t:i.str.trim(),x:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
   const L=[];W.forEach(w=>{let l=L.find(l=>Math.abs(l.y-w.y)<3);if(!l)L.push(l={y:w.y,w:[]});l.w.push(w)});
   /* tiap baris dipecah per kolom berdasarkan jarak antar tulisan */
   L.forEach(l=>{l.s=[];l.w.sort((a,b)=>a.x-b.x).forEach(w=>{const g=l.s[l.s.length-1];if(g&&w.x-g.x1<18){g.t+=' '+w.t;g.x1=w.x1}else l.s.push({t:w.t,x:w.x,x1:w.x1})})});
   const hasil={},tengah=g=>(g.x+g.x1)/2;
+  const jabatan=/^((mengetahui|menyetujui)\W+)?(kepala\s+sekolah|bendahara(\s+(sekolah|bos|bosp))?|komite\s+sekolah)\W*$/i;
   [['kepsek',/kepala\s+sekolah/i],['bendahara',/bendahara/i]].forEach(([k,re])=>{
-   for(let i=0;i<L.length&&!hasil[k];i++){const lab=L[i].s.find(g=>g.t.length<40&&re.test(g.t));if(!lab)continue;
-    const dekat=l=>l.s.filter(g=>Math.abs(tengah(g)-tengah(lab))<110).sort((a,b)=>Math.abs(tengah(a)-tengah(lab))-Math.abs(tengah(b)-tengah(lab)))[0];
-    for(let j=i+1;j<L.length&&L[i].y-L[j].y<160;j++){const g=dekat(L[j]);if(!g||!/^NIP\b/i.test(g.t))continue;
-     for(let m=j-1;m>i;m--){const n=dekat(L[m]);if(n&&/[A-Za-z]{3}/.test(n.t)){hasil[k]={nama:n.t.replace(/^[\s(_]+|[\s)_]+$/g,''),nip:g.t.replace(/^NIP\.?\s*:?\s*/i,'')};break}}
-     break}}});
+   for(let i=0;i<L.length&&!hasil[k];i++){const lab=L[i].s.find(g=>jabatan.test(g.t)&&re.test(g.t));if(!lab)continue;
+    /* tulisan di bawah jabatan pada kolom yang sama; NIP boleh tidak ada */
+    const bawah=[];for(let j=i+1;j<L.length&&L[i].y-L[j].y<170;j++){const g=L[j].s.filter(g=>Math.abs(tengah(g)-tengah(lab))<120).sort((a,b)=>Math.abs(tengah(a)-tengah(lab))-Math.abs(tengah(b)-tengah(lab)))[0];if(g)bawah.push(g.t)}
+    const n=bawah.findIndex(t=>/[A-Za-z]{3}/.test(t)&&!/^NIP\b|:|halaman|kertas kerja/i.test(t)&&!jabatan.test(t));if(n<0)continue;
+    const nip=bawah.slice(n+1).find(t=>/^NIP\b/i.test(t));
+    hasil[k]={nama:bawah[n].replace(/^[\s(_]+|[\s)_]+$/g,''),nip:nip?nip.replace(/^NIP\.?\s*:?\s*/i,''):''}}});
   if(hasil.kepsek||hasil.bendahara)return hasil}
  return null}
 const urai=parsePDF;
