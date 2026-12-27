@@ -184,7 +184,7 @@ const PAW1=10;function pawRowMap(d){const m={};barisRK(d).forEach((b,n)=>{if(b.i
 /* ---------- KOP SEKOLAH ---------- */
 const KF=['Arial Black','Arial','Arial Narrow','Impact','Times New Roman','Cambria','Georgia','Bookman Old Style','Century Gothic','Tahoma','Verdana','Trebuchet MS','Calibri','Franklin Gothic Heavy','Rockwell'];
 const KL0=()=>[{t:'PEMERINTAH KABUPATEN CONTOH',fn:'Arial',sz:21,b:1,col:'#000000'},{t:'DINAS PENDIDIKAN',fn:'Arial Black',sz:22,b:0,col:'#000000'},{t:'',fn:'Impact',sz:39,b:0,col:'#000000'},{t:'',fn:'Times New Roman',sz:24,b:1,col:'#000000'},{t:'',fn:'Times New Roman',sz:15,b:1,col:'#000000'},{t:'Email : sekolahcontoh@example.com',fn:'Arial Narrow',sz:13,b:1,col:'#0000ff'}];
-const KAUTO=()=>{const p=S.profil;return['','',upr(p.nama),'KECAMATAN '+upr(p.kec),p.alamat,'']};
+const KAUTO=()=>{const p=S.profil;return['','',upr(p.nama),'KECAMATAN '+upr(p.kec).replace(/^KECAMATAN\s+/,''),p.alamat,'']};
 const KOP=()=>{const p=S.profil;const K=p.kop=Object.assign({mode:'text',show:1,dbl:1,img:'',iw:0,ih:0,logo:'',lw:0,lh:0},p.kop||{});if(K.mode=='logo')K.mode='text';
  if(!K.lines||K.lines.length!=6){const L=KL0();if(K.l1)L[0].t=K.l1;if(K.l2)L[1].t=K.l2;if(K.l3)L[2].t=K.l3;if(K.l4)L[4].t=K.l4;K.lines=L}return K};
 /* kop dirender di kanvas dengan proporsi contoh (927x188): logo kiri, 6 baris teks di tengah, garis ganda */
