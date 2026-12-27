@@ -66,7 +66,43 @@ V.honor=()=>{
 document.head.insertAdjacentHTML('beforeend','<style>.paper.hn h4{text-align:center;font-size:15px;margin:0}.paper.hn h2{text-align:center;font:700 30px Arial;margin:2px 0}.hn .c{text-align:center}.hn .r{text-align:right;white-space:nowrap}.hn .sub{text-align:center;font:italic 700 14px Arial}.hn .ul{display:table;margin:4px auto 16px;border-bottom:2px solid #000;font:italic 700 13px Arial;padding:0 30px 3px}.paper.hn table.t th,.paper.hn table.t td{border:1px solid #000;padding:4px 6px}.paper.hn table.t.abs td{height:46px;padding:0;min-width:20px}.paper.hn table.t.abs td.nm{padding:4px 6px;white-space:nowrap}.paper.hn table.t.abs th{font-size:11px;padding:3px 1px;cursor:pointer}.paper.hn table.t .lib{background:#f9a4a4}.paper.hn table.t .sat6{background:#dfe6ef}.abs td[onclick]{cursor:pointer}.hn .sig{display:flex;justify-content:space-between;margin:30px 80px;font-size:14px;text-align:center}.hn .ttd{margin:24px 80px 0 auto;width:260px;text-align:center;font-size:14px}@page hn{size:330mm 215mm;margin:10mm}@media print{.pg-hn{page:hn;print-color-adjust:exact;-webkit-print-color-adjust:exact}.pg-hn tr{break-inside:avoid}}</style>');
 ['impor','rkas','penawaran'].forEach(v=>{const asli=V[v];V[v]=()=>asli()+(S.rkas.length?'<div class="card noprint"><h3>Cetak honor dan absensi</h3><p>Tanda terima honor per triwulan dan daftar hadir tiap bulan.</p><button onclick="hnBuka()">Buka menu cetak</button></div>':'')});
 const impor=applyImp;
-applyImp=function(a){const x=IMP;impor(a);if(IMP!==x){tw=null;bulan=null;draw()}};
+applyImp=function(a){const x=IMP,isi={};['kepsek','bendahara'].forEach(k=>{const e=document.getElementById('hn_'+k);isi[k]=e?e.value.trim():''});impor(a);if(IMP!==x){if(x.type=='pdf')pakaiTtd(x.ttd,isi);tw=null;bulan=null;draw()}};
+/* Nama Kepala Sekolah & Bendahara dari blok tanda tangan PDF RKAS */
+async function bacaTtd(buf){
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+ for(let p=pdf.numPages;p>0;p--){
+  const tc=await(await pdf.getPage(p)).getTextContent();
+  const W=tc.items.filter(i=>i.str.trim()).map(i=>({t:i.str.trim(),x:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+  const L=[];W.forEach(w=>{let l=L.find(l=>Math.abs(l.y-w.y)<3);if(!l)L.push(l={y:w.y,w:[]});l.w.push(w)});
+  /* tiap baris dipecah per kolom berdasarkan jarak antar tulisan */
+  L.forEach(l=>{l.s=[];l.w.sort((a,b)=>a.x-b.x).forEach(w=>{const g=l.s[l.s.length-1];if(g&&w.x-g.x1<18){g.t+=' '+w.t;g.x1=w.x1}else l.s.push({t:w.t,x:w.x,x1:w.x1})})});
+  const hasil={},tengah=g=>(g.x+g.x1)/2;
+  [['kepsek',/kepala\s+sekolah/i],['bendahara',/bendahara/i]].forEach(([k,re])=>{
+   for(let i=0;i<L.length&&!hasil[k];i++){const lab=L[i].s.find(g=>g.t.length<40&&re.test(g.t));if(!lab)continue;
+    const dekat=l=>l.s.filter(g=>Math.abs(tengah(g)-tengah(lab))<110).sort((a,b)=>Math.abs(tengah(a)-tengah(lab))-Math.abs(tengah(b)-tengah(lab)))[0];
+    for(let j=i+1;j<L.length&&L[i].y-L[j].y<160;j++){const g=dekat(L[j]);if(!g||!/^NIP\b/i.test(g.t))continue;
+     for(let m=j-1;m>i;m--){const n=dekat(L[m]);if(n&&/[A-Za-z]{3}/.test(n.t)){hasil[k]={nama:n.t.replace(/^[\s(_]+|[\s)_]+$/g,''),nip:g.t.replace(/^NIP\.?\s*:?\s*/i,'')};break}}
+     break}}});
+  if(hasil.kepsek||hasil.bendahara)return hasil}
+ return null}
+const urai=parsePDF;
+parsePDF=async function(buf){const salin=buf.slice(0),x=await urai(buf);try{x.ttd=await bacaTtd(salin)}catch(e){console.warn(e)}return x};
+const lihat=V.impor;
+V.impor=()=>{let h=lihat();const x=IMP;if(x&&x.type=='pdf'){const t=x.ttd||{},f=(k,l)=>'<label>'+l+(t[k]?' (dari PDF)':' (tidak terbaca, periksa)')+'<input id="hn_'+k+'" value="'+esc(t[k]?t[k].nama:S.profil[k].nama)+'"></label>';
+  const kartu='<h3 style="margin:16px 0 8px">Penanda tangan</h3><div class="frm">'+f('kepsek','Kepala Sekolah')+f('bendahara','Bendahara')+'</div>';
+  h=h.replace('Nama kepala sekolah dan bendahara tidak diubah (silakan cek di Profil &amp; Data).','Periksa juga nama Kepala Sekolah dan Bendahara.').replace('<p class="msg">RKAS lama diganti.',kartu+'<p class="msg">RKAS lama diganti.')}
+ return h};
+function pakaiTtd(t,isi){
+ [['kepsek','Kepala Sekolah'],['bendahara','Bendahara']].forEach(([k,jab])=>{
+  const o=S.profil[k]=Object.assign({},S.profil[k]),nama=isi[k],baca=t&&t[k];if(!nama)return;
+  if(norm_(nama)!=norm_(o.nama)){o.ktp='';o.sk='';o.nip=''} /* orang berbeda: data lama tidak dipakai */
+  o.nama=nama;if(baca&&baca.nip)o.nip=baca.nip;
+  if(!S.penerima.some(q=>norm_(q.nama)==norm_(nama))){const c=S.penerima.find(q=>q.jabatan==jab&&/^NAMA /.test(q.nama));
+   if(c)Object.assign(c,{nama,nip:o.nip,rek:'',bank:''});else S.penerima.push({nama,jabatan:jab,nip:o.nip,rek:'',bank:'',npwp:''})}});
+ save()}
+/* minta browser tidak menghapus data otomatis, dan samakan data bila aplikasi terbuka di dua tab */
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+window.addEventListener('storage',e=>{if(e.key!='bosp_app_v1'||!e.newValue)return;try{S=jsonSafe(e.newValue);norm();sanitize();draw()}catch(x){console.warn(x)}});
 const gambar=draw;
 draw=function(){gambar();const s=$('#nav .sc');if(s)s.insertAdjacentHTML('beforebegin','<div class="gl">CETAK</div><div class="nv'+(page=='honor'?' on':'')+'" onclick="go(\'honor\')"><span class="ic">'+ico('doc')+'</span><span class="t">Honor &amp; Absensi</span></div>')};
 draw();
