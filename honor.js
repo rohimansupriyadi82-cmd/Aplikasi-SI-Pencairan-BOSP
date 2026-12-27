@@ -59,6 +59,7 @@ V.honor=()=>{
  +'<div class="ctx noprint"><label>Dokumen<select onchange="hnSet(\'mode\',this.value)">'+opt([['terima','Tanda terima honor'],['absen','Absen kehadiran']],mode)+'</select></label>'
  +(mode=='terima'?'<label>Triwulan<select onchange="hnSet(\'tw\',this.value)">'+opt([1,2,3,4].map(n=>[n,'Triwulan '+n]),tw)+'</select></label><label>Pajak (%)<input type="number" min="0" style="width:80px" value="'+N(h.pajak)+'" onchange="hnSet(\'pajak\',this.value)"></label>'
  :'<label>Bulan<select onchange="hnSet(\'bulan\',this.value)">'+opt(BLN.map((b,i)=>[i,b]),bulan)+'</select></label><label>Kota<input value="'+esc(h.tempat||'')+'" onchange="hnSet(\'tempat\',this.value)"></label><button class="sec" onclick="hnSemua(1)">Hadir semua</button><button class="sec" onclick="hnSemua(0)">Kosongkan</button>')+'</div>'
+ +kartuTtd()
  +'<div class="card noprint"><h3>Penerima honor triwulan '+tw+'</h3><p>'+(auto?'Dibaca otomatis dari baris honor RKAS. Lengkapi atau betulkan nama bila perlu.':'RKAS triwulan '+tw+' tidak memuat baris honor, jadi dipakai Daftar Penerima. Isi honor per bulan.')+'</p><div style="overflow-x:auto"><table><tr><th>Cetak</th><th>Nama</th><th>Jabatan</th><th>'+(auto?'Jumlah (Rp)':'Honor per bulan (Rp)')+'</th></tr>'
  +list.map((r,i)=>'<tr><td><input type="checkbox" style="min-width:0;width:auto" '+(r.ikut?'checked':'')+' onchange="hnOrg('+i+',\'ikut\',this.checked)"></td><td>'+isian(i,'nm',r.nama)+'</td><td>'+isian(i,'jb',r.jb)+'</td><td class="n">'+(auto?rp(r.j):isian(i,'honor',r.sat,1))+'</td></tr>').join('')+'</table></div></div>'
  +(ada?'<div style="overflow-x:auto">'+(mode=='terima'?terima():absen())+'</div>':'<div class="msg noprint">Belum ada nama yang dicentang.</div>');
@@ -103,6 +104,19 @@ function pakaiTtd(t,isi){
 /* minta browser tidak menghapus data otomatis, dan samakan data bila aplikasi terbuka di dua tab */
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 window.addEventListener('storage',e=>{if(e.key!='bosp_app_v1'||!e.newValue)return;try{S=jsonSafe(e.newValue);norm();sanitize();draw()}catch(x){console.warn(x)}});
+/* isi penanda tangan langsung dari menu Honor, tanpa mengimpor ulang RKAS */
+function kartuTtd(){
+ const f=(k,l)=>{const n=S.profil[k].nama||'';return'<label>'+l+'<input value="'+esc(/^NAMA /.test(n)?'':n)+'" placeholder="Ketik nama lengkap dan gelar" onchange="hnTtd(\''+k+'\',this.value)"></label>'};
+ const contoh=['kepsek','bendahara'].some(k=>/^NAMA /.test(S.profil[k].nama||''));
+ return'<div class="card noprint"><h3>Penanda tangan</h3>'+(contoh?'<div class="msg e">Nama masih data contoh. Pilih PDF RKAS atau ketik namanya.</div>':'')+'<div class="frm">'+f('kepsek','Kepala Sekolah')+f('bendahara','Bendahara')+'</div><p><label>Ambil nama dari PDF RKAS (data lain tidak berubah): <input type="file" accept=".pdf" onchange="hnPdf(this.files[0])"></label></p></div>'}
+window.hnTtd=(k,v)=>{pakaiTtd(null,{[k]:v.trim().slice(0,150)});S.bkDirty=1;tulis()};
+window.hnPdf=async f=>{if(!f)return;try{
+  pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.js';
+  const t=await bacaTtd(await f.arrayBuffer());
+  if(!t){toast('Nama tidak terbaca dari PDF ini. Ketik namanya di kolom.');return}
+  pakaiTtd(t,{kepsek:t.kepsek?t.kepsek.nama:'',bendahara:t.bendahara?t.bendahara.nama:''});S.bkDirty=1;tulis();
+  toast(t.kepsek&&t.bendahara?'Nama Kepala Sekolah dan Bendahara terisi':'Hanya satu nama terbaca. Lengkapi yang lain.')
+ }catch(e){console.warn(e);toast('PDF tidak bisa dibaca. Ketik namanya di kolom.')}};
 const gambar=draw;
 draw=function(){gambar();const s=$('#nav .sc');if(s)s.insertAdjacentHTML('beforebegin','<div class="gl">CETAK</div><div class="nv'+(page=='honor'?' on':'')+'" onclick="go(\'honor\')"><span class="ic">'+ico('doc')+'</span><span class="t">Honor &amp; Absensi</span></div>')};
 draw();
